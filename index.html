@@ -60,6 +60,9 @@ body.arc .top{background:var(--bg);border-bottom:1px solid var(--line)}
 .cap .meta{margin-top:6px;color:var(--ink)}
 .cap .meta i{font-style:normal;display:inline-block;width:8px;height:8px;background:var(--y);margin-right:6px;outline:1px solid var(--ink)}
 .hint{z-index:20001;position:absolute;right:max(2.5vw,14px);bottom:max(3vh,16px);font-size:13px;color:var(--mut);text-align:right}
+.play{z-index:20001;position:absolute;right:max(2.5vw,14px);top:50%;transform:translateY(-50%);min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:22px;background:var(--bg);cursor:pointer;font-size:13px;font-weight:500}
+.play[aria-pressed=false]{background:var(--ink);color:var(--bg)}
+@media (max-width:600px){.play{top:auto;bottom:16px;transform:none}}
 .prog{z-index:20001;position:absolute;left:0;bottom:0;height:3px;background:var(--ink);width:0}
 @media (max-width:900px){.hint{display:none}}
 @media (max-width:600px){.cap{bottom:56px}.top{font-size:12px}.top .mid{font-size:12.5px}}
@@ -68,7 +71,8 @@ body.arc .top{background:var(--bg);border-bottom:1px solid var(--line)}
   <div class="stage" id="stage">
     <div class="core" id="core"><small id="coreSub">Công trình FPT TBA GĐ1</small><b id="coreT">Hình ảnh thi công</b><span id="coreN">Cuộn để đi vào</span></div>
     <div class="cap" id="cap" aria-live="polite"></div>
-    <div class="hint">Cuộn để đi tiếp · Di chuột vào ảnh để xem diễn giải · Bấm để phóng to</div>
+    <div class="hint">Ảnh tự chạy · Di chuột vào ảnh để dừng và xem diễn giải · Bấm để phóng to</div>
+    <button type="button" class="play" id="play" aria-pressed="true">❚❚ Tạm dừng</button>
     <div class="prog" id="prog"></div>
   </div>
 </main>
@@ -171,7 +175,31 @@ const layout = () => {
     c.el.style.marginLeft = -c.w / 2 + "px"; c.el.style.marginTop = -c.h / 2 + "px";
   }
 };
+let autoOn = true, resumeAt = 0, acc = 0, lastT = performance.now(), endAt = 0;
+const SPEED = 110;                                // px cuộn mỗi giây khi tự chạy
+const playBtn = document.getElementById("play");
+const setAuto = on => { autoOn = on; playBtn.setAttribute("aria-pressed", on); playBtn.textContent = on ? "❚❚ Tạm dừng" : "▶ Tự chạy"; resumeAt = 0; };
+playBtn.addEventListener("click", () => setAuto(!autoOn));
+const nudge = () => { resumeAt = performance.now() + 2500; };   // người xem tự cuộn: nhường 2,5 giây rồi chạy tiếp
+addEventListener("wheel", nudge, {passive: true});
+addEventListener("touchstart", nudge, {passive: true});
+addEventListener("keydown", e => { if (["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes(e.key)) nudge(); });
+const autoStep = now => {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  const busy = !autoOn || hot || lb.classList.contains("on") || document.body.classList.contains("arc") || now < resumeAt;
+  if (busy) { endAt = 0; return; }
+  const max = hall.offsetTop + hall.offsetHeight - innerHeight - 2;
+  if (scrollY >= max) {                            // hết hành lang: nghỉ 2 giây rồi quay lại đầu
+    if (!endAt) endAt = now + 2000;
+    else if (now > endAt) { endAt = 0; scrollTo(0, 0); cam = target = 0; }
+    return;
+  }
+  acc += SPEED * dt;
+  const step = Math.floor(acc);
+  if (step >= 1) { acc -= step; scrollTo(0, scrollY + step); }
+};
 const frame = () => {
+  autoStep(performance.now());
   cam += (target - cam) * (reduce ? 1 : .085);
   smx += (mx - smx) * .06;
   stage.style.perspectiveOrigin = `${50 + smx * 8}% 50%`;
