@@ -243,7 +243,7 @@ grid.addEventListener("click", e => { const c = e.target.closest(".card"); if (c
 grid.addEventListener("keydown", e => { const c = e.target.closest(".card"); if (c && e.key === "Enter") open(shown, +c.dataset.i); });
 
 const route = () => {
-  const arc = location.hash === "#danh-muc" || reduce;
+  const arc = location.hash === "#danh-muc";
   if (arc !== document.body.classList.contains("arc")) scrollTo(0, 0);
   document.body.classList.toggle("arc", arc);
   document.getElementById("toArchive").textContent = arc ? "Hành lang" : "Danh mục";
