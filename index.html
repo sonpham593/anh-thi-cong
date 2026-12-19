@@ -75,7 +75,9 @@ h1{margin:0;font-weight:400;font-size:clamp(30px,3.6vw,50px);line-height:1.02;le
   .tile::after{content:"";position:absolute;inset:0;background:var(--shade,transparent);pointer-events:none}
   .ball.hov .tile img{filter:grayscale(.75) brightness(1.06)}
   .ball.hov .tile.hot img{filter:none}
-  .tile.hot{outline:2px solid #fff;outline-offset:-2px}
+  .tile{transition:box-shadow .35s}
+  .tile.hot{--z:var(--pop);--s:2.3;outline:2px solid #fff;outline-offset:-2px;box-shadow:0 18px 40px rgba(0,0,0,.28);transition:box-shadow .35s}
+  .tile.grow{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
   .tile.hot::after{background:transparent}
   </style>
   <div class="scene" id="scene" aria-label="Quả cầu ảnh: kéo để xoay, di chuột vào ảnh để dừng và xem diễn giải"><div class="ball" id="ball"></div></div>
@@ -168,11 +170,12 @@ const build = () => {
     const s = 1 - Math.abs(lat) / 300;                    // ô gần cực nhỏ lại một chút
     for (let j = 0; j < n; j++) {
       const lon = j * 360 / n + off, i = (k * 37) % P.length, p = P[i];   // trộn ảnh để các hạng mục xen kẽ trên cầu
-      html += `<figure class="tile" data-i="${i}" style="width:${(tw*s).toFixed(1)}px;height:${(th*s).toFixed(1)}px;margin:${(-th*s/2).toFixed(1)}px 0 0 ${(-tw*s/2).toFixed(1)}px;transform:rotateY(${lon.toFixed(2)}deg) rotateX(${(-lat).toFixed(2)}deg) translateZ(${R.toFixed(1)}px)"><img src="anh/${esc(p.id)}-t.jpg" alt="" decoding="async"></figure>`;
+      html += `<figure class="tile" data-i="${i}" style="width:${(tw*s).toFixed(1)}px;height:${(th*s).toFixed(1)}px;margin:${(-th*s/2).toFixed(1)}px 0 0 ${(-tw*s/2).toFixed(1)}px;transform:rotateY(${lon.toFixed(2)}deg) rotateX(${(-lat).toFixed(2)}deg) translateZ(${R.toFixed(1)}px) translateZ(var(--z,0px)) scale(var(--s,1))"><img src="anh/${esc(p.id)}-t.jpg" alt="" decoding="async"></figure>`;
       meta.push({lon, lat, i}); k++;
     }
   });
   ball.innerHTML = html;
+  ball.style.setProperty("--pop", (R * .32).toFixed(1) + "px");
   tiles = [...ball.children].map((el, n) => ({el, ...meta[n]}));
 };
 
@@ -199,10 +202,11 @@ const frame = now => {
 
 const caption = i => { const p = P[i];
   bl.innerHTML = `<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><p class="m">${esc(fmt(p.date))} · ${esc(p.loc)}</p>`; };
-const unhot = () => { if (!hot) return; hot.classList.remove("hot"); ball.classList.remove("hov"); hot = null; bl.innerHTML = intro; };
+const unhot = () => { if (!hot) return; const h = hot; h.classList.remove("hot"); setTimeout(() => h.classList.remove("grow"), 380); ball.classList.remove("hov"); hot = null; bl.innerHTML = intro; };
 ball.addEventListener("pointerover", e => { const t = e.target.closest(".tile"); if (!t || drag || e.pointerType === "touch") return;
   if (hot && hot !== t) hot.classList.remove("hot");
-  hot = t; t.classList.add("hot"); ball.classList.add("hov"); caption(+t.dataset.i); });
+  hot = t; t.classList.add("grow", "hot");
+  const im = t.querySelector("img"); if (im.src.endsWith("-t.jpg")) { const hi = new Image(); hi.onload = () => { im.src = hi.src; }; hi.src = im.src.replace("-t.jpg", ".jpg"); }   // ảnh nét khi phóng to ball.classList.add("hov"); caption(+t.dataset.i); });
 ball.addEventListener("pointerout", e => { const t = e.target.closest(".tile"); if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return; unhot(); });
 
 /* kéo để xoay */
