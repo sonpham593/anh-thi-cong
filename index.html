@@ -4,132 +4,136 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hình ảnh thi công – FPT TBA GĐ1</title>
-<meta name="description" content="Hành lang ảnh thi công công trình FPT TBA GĐ1: hố ga, mương cáp, trạm Kiosk – RMU, phát sinh và nghiệm thu vật tư.">
+<meta name="description" content="Quả cầu ảnh thi công công trình FPT TBA GĐ1: hố ga, mương cáp, trạm Kiosk – RMU, phát sinh và nghiệm thu vật tư.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Pirata+One&display=swap" rel="stylesheet">
 <style>
-/* VOICE: biên tập, tối giản, ảnh là nhân vật chính
-   IDEA: một hành lang triển lãm, ảnh treo nghiêng hai bên tường, đi sâu dần theo cuộn
-   PICTURE: cảnh 3D CSS toàn màn hình, điểm tụ giữa là tên hạng mục đang đi qua
-   COLOUR/TYPE: xám bê tông nhạt, mực đen, một chấm vàng an toàn; Hanken Grotesk
-   LAYOUT: thanh đầu 3 cột tí hon, hành lang 3D, chú thích góc dưới; chế độ Danh mục là lưới */
-:root{--bg:#efefed;--ink:#121212;--mut:#6b6b66;--line:#d6d6d2;--y:#ffe600}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--ink:#ecebe6;--mut:#9a9994;--line:#2e2e2b}}
+/* VOICE: êm, tối giản, kiểu tạp chí; ảnh là nhân vật chính
+   IDEA: một quả cầu ghép từ ảnh hiện trường, tự xoay giữa nền xám
+   PICTURE: cầu 3D CSS ở giữa màn hình, chữ đặt ở bốn góc như trang bìa
+   COLOUR/TYPE: xám nhạt, mực đen, một chấm cam; Inter Tight + chữ gô-tích Pirata One
+   LAYOUT: tiêu đề trên trái, bộ đếm + 2 cột trên phải, đoạn dẫn dưới trái, viên nút giữa, chữ lớn dưới phải */
+:root{--bg:#ecebe8;--ink:#141414;--mut:#55554f;--line:#d4d3cf;--dot:#ff5a1f}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif}
-body{overflow-x:clip}
-a{color:inherit}
-button{font:inherit;color:inherit}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 "Inter Tight",system-ui,sans-serif}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--dot);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{position:fixed;inset:0 0 auto 0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px max(2.5vw,14px);font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;pointer-events:none}
-.top>*{pointer-events:auto}
-body.arc .top{background:var(--bg);border-bottom:1px solid var(--line)}
-.top button{justify-self:start;text-transform:inherit;letter-spacing:inherit;font-weight:inherit}
-.top a,.top button{background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:none;min-height:44px}
-.top .mid{text-align:center;text-transform:none;font-size:14px;font-weight:600;letter-spacing:0}
-.top .r{justify-self:end}
-.top a:hover,.top button:hover{text-decoration:underline;text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+#hero{position:relative;height:100vh;height:100svh;overflow:hidden}
+.c{position:absolute;z-index:5}
+.tl{left:clamp(16px,3vw,40px);top:clamp(16px,3vw,36px)}
+.logo{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:14px}
+.logo i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);display:inline-block;position:relative}
+.logo i::after{content:"";position:absolute;inset:2px 6px 2px 2px;background:var(--ink);border-radius:50% 0 0 50%}
+h1{margin:0;font-weight:400;font-size:clamp(30px,3.6vw,50px);line-height:1.02;letter-spacing:-.03em}
+.go{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font-size:12px;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:6px 0;cursor:pointer}
+.go i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb08a,var(--dot) 60%,#c23a08)}
+.tr{right:clamp(16px,3vw,40px);top:clamp(16px,3vw,36px);display:grid;grid-template-columns:auto auto;gap:0 clamp(24px,4vw,64px);text-align:left}
+.tr .cnt{grid-column:1/-1;justify-self:end;font-size:12px;font-variant-numeric:tabular-nums;margin-bottom:14px;color:var(--mut)}
+.tr p{margin:0;max-width:16ch;font-size:12px}
+.bl{left:clamp(16px,3vw,40px);bottom:clamp(16px,3vw,36px);width:min(260px,40vw);font-size:12px}
+.bl h3{margin:0 0 4px;font-size:14px;font-weight:500;line-height:1.25}
+.bl p{margin:0}
+.bl .m{margin-top:6px;color:var(--mut)}
+.br{right:clamp(16px,3vw,40px);bottom:clamp(16px,3vw,36px);text-align:right}
+.br .gt{display:block;font-family:"Pirata One",serif;font-size:clamp(28px,3vw,42px);line-height:.9}
+.br b{display:block;font-weight:400;font-size:clamp(28px,3.4vw,48px);line-height:1;letter-spacing:-.03em}
+.pill{left:50%;bottom:clamp(16px,3vw,36px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#fff;border-radius:999px;padding:6px 20px 6px 6px;box-shadow:0 6px 24px rgba(0,0,0,.08);font-size:12px;white-space:nowrap}
+.pill button{border:0;background:none;cursor:pointer;padding:0;min-height:34px}
+.pill .plus{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-size:20px;line-height:34px}
+.pill sup{font-size:8px;margin-left:1px}
+.pill .sep{width:1px;height:16px;background:var(--line)}
+@media (max-width:700px){
+  .tr{grid-template-columns:auto}.tr p:nth-of-type(2){display:none}
+  .bl{bottom:84px;width:auto;right:16px}
+  .br{display:none}
+}
 </style>
-<header class="top">
-  <button type="button" id="toArchive">Danh mục</button>
-  <a class="mid" href="#" id="toHall">FPT TBA GĐ1 · Hình ảnh thi công</a>
-  <a class="r" href="#lien-he" id="toContact">Liên hệ</a>
-</header>
-
-<style>
-#hall{position:relative}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:900px;perspective-origin:50% 50%}
-.card3{position:absolute;left:50%;top:50%;margin:0;cursor:zoom-in;will-change:transform,opacity;backface-visibility:hidden;transition:filter .3s}
-.card3 img{display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 18px 40px rgba(0,0,0,.14)}
-.stage.hovering .card3{filter:grayscale(.85) opacity(.55)}
-.stage.hovering .card3.hot{filter:none}
-.core{z-index:20001;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:min(80vw,520px)}
-.core small{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
-.core b{display:block;font-size:clamp(34px,5.4vw,64px);font-weight:500;line-height:1.02;letter-spacing:-.02em;transition:opacity .35s}
-.core span{display:inline-block;margin-top:14px;font-size:13px;padding:7px 14px;background:var(--ink);color:var(--bg);border-radius:20px}
-.cap{z-index:20001;background:var(--bg);padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.06);position:absolute;left:max(2.5vw,14px);bottom:max(3vh,16px);width:min(380px,calc(100vw - 28px));font-size:14px;line-height:1.45;transition:opacity .25s}
-.cap .n{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
-.cap h3{margin:4px 0 4px;font-size:18px;font-weight:600;line-height:1.2}
-.cap p{margin:0;color:var(--mut)}
-.cap .meta{margin-top:6px;color:var(--ink)}
-.cap .meta i{font-style:normal;display:inline-block;width:8px;height:8px;background:var(--y);margin-right:6px;outline:1px solid var(--ink)}
-.hint{z-index:20001;position:absolute;right:max(2.5vw,14px);bottom:max(3vh,16px);font-size:13px;color:var(--mut);text-align:right}
-.play{z-index:20001;position:absolute;right:max(2.5vw,14px);top:50%;transform:translateY(-50%);min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:22px;background:var(--bg);cursor:pointer;font-size:13px;font-weight:500}
-.play[aria-pressed=false]{background:var(--ink);color:var(--bg)}
-@media (max-width:600px){.play{top:auto;bottom:16px;transform:none}}
-.prog{z-index:20001;position:absolute;left:0;bottom:0;height:3px;background:var(--ink);width:0}
-@media (max-width:900px){.hint{display:none}}
-@media (max-width:600px){.cap{bottom:56px}.top{font-size:12px}.top .mid{font-size:12.5px}}
-</style>
-<main id="hall" aria-label="Hành lang ảnh thi công">
-  <div class="stage" id="stage">
-    <div class="core" id="core"><small id="coreSub">Công trình FPT TBA GĐ1</small><b id="coreT">Hình ảnh thi công</b><span id="coreN">Cuộn để đi vào</span></div>
-    <div class="cap" id="cap" aria-live="polite"></div>
-    <div class="hint">Ảnh tự chạy · Di chuột vào ảnh để dừng và xem diễn giải · Bấm để phóng to</div>
-    <button type="button" class="play" id="play" aria-pressed="true">❚❚ Tạm dừng</button>
-    <div class="prog" id="prog"></div>
+<main id="hero">
+  <div class="c tl">
+    <div class="logo"><i></i>Hồ sơ ảnh hiện trường</div>
+    <h1>Công trình<br>FPT TBA GĐ1</h1>
+    <button type="button" class="go" id="goArc"><i></i>Hành trình thi công</button>
   </div>
+  <div class="c tr">
+    <span class="cnt" id="cnt">00 / 05</span>
+    <p>Hố ga &amp; Mương cáp ngầm</p>
+    <p>Trạm Kiosk – RMU, phát sinh và nghiệm thu vật tư</p>
+  </div>
+
+  <style>
+  .scene{position:absolute;inset:0;perspective:1400px;display:grid;place-items:center;cursor:grab;touch-action:pan-y}
+  .scene.drag{cursor:grabbing}
+  .ball{position:relative;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+  .tile{position:absolute;left:0;top:0;margin:0;border-radius:7px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:zoom-in;background:#d9d8d4}
+  .tile img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;transition:filter .25s}
+  .tile::after{content:"";position:absolute;inset:0;background:var(--shade,transparent);pointer-events:none}
+  .ball.hov .tile img{filter:grayscale(.75) brightness(1.06)}
+  .ball.hov .tile.hot img{filter:none}
+  .tile.hot{outline:2px solid #fff;outline-offset:-2px}
+  .tile.hot::after{background:transparent}
+  </style>
+  <div class="scene" id="scene" aria-label="Quả cầu ảnh: kéo để xoay, di chuột vào ảnh để dừng và xem diễn giải"><div class="ball" id="ball"></div></div>
+
+  <div class="c bl" id="bl" aria-live="polite"></div>
+  <div class="c pill">
+    <button type="button" class="plus" id="plus" aria-label="Mở danh mục ảnh">+</button>
+    <span>Ảnh<sup id="supN">173</sup></span>
+    <span class="sep"></span>
+    <button type="button" id="openArc">Xem danh mục</button>
+  </div>
+  <div class="c br"><span class="gt">Thi công</span><b>Từng hạng mục</b></div>
 </main>
 
 <style>
-#archive{display:none;padding:84px max(2.5vw,14px) 40px}
+#archive{display:none;padding:28px clamp(16px,3vw,40px) 40px}
 body.arc #archive{display:block}
-body.arc #hall{display:none}
+body.arc #hero{display:none}
 .ahead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin:0 0 18px}
-.ahead h1{margin:0;font-size:clamp(32px,5vw,56px);font-weight:500;letter-spacing:-.02em;line-height:1.02}
-.ahead p{margin:6px 0 0;color:var(--mut)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
-.chips button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);background:transparent;border-radius:20px;cursor:pointer;font-size:14px}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chips button span{opacity:.6;margin-left:5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
-.card{position:relative;margin:0;aspect-ratio:4/5;overflow:hidden;background:var(--line);cursor:zoom-in}
-.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-.card .info{position:absolute;inset:auto 0 0 0;background:var(--bg);color:var(--ink);padding:12px 14px;transform:translateY(101%);transition:transform .35s cubic-bezier(.2,.7,.2,1);font-size:13.5px}
-.card h3{margin:0 0 4px;font-size:16px;font-weight:600;line-height:1.25}
-.card p{margin:0 0 6px;color:var(--mut)}
-.card .n{position:absolute;left:10px;top:10px;font-size:12px;background:var(--bg);padding:2px 7px}
+.ahead h2{margin:0;font-size:clamp(30px,4vw,50px);font-weight:400;letter-spacing:-.03em;line-height:1.02}
+.ahead p{margin:6px 0 0;color:var(--mut);font-size:13px}
+.back{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:0 18px;min-height:40px;cursor:pointer;font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 14px}
+.chips button{flex:none;min-height:38px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips span{opacity:.6;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.card{position:relative;margin:0;aspect-ratio:4/3;overflow:hidden;border-radius:8px;background:var(--line);cursor:zoom-in}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.card .info{position:absolute;inset:auto 0 0 0;background:#fff;padding:10px 12px;transform:translateY(101%);transition:transform .3s;font-size:12.5px}
+.card h3{margin:0 0 3px;font-size:14px;font-weight:500}
+.card p{margin:0 0 4px;color:var(--mut)}
 .card:hover .info,.card:focus-visible .info{transform:none}
 .card:hover img{transform:scale(1.05)}
-@media (hover:none){.card{aspect-ratio:auto}.card img{aspect-ratio:4/5}.card .info{position:static;transform:none}}
+@media (hover:none){.card{aspect-ratio:auto}.card img{aspect-ratio:4/3}.card .info{position:static;transform:none}}
+.foot{margin-top:36px;border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:var(--mut)}
 </style>
 <section id="archive" aria-label="Danh mục ảnh">
-  <div class="ahead"><div><h1>Danh mục</h1><p id="aSub"></p></div><div class="chips" id="chips"></div></div>
+  <div class="ahead"><div><h2>Danh mục ảnh</h2><p id="aSub"></p></div><button type="button" class="back" id="back">← Quay lại quả cầu</button></div>
+  <div class="chips" id="chips"></div>
   <div class="grid" id="grid"></div>
+  <div class="foot"><span>Công trình FPT TBA GĐ1 · Ngày thi công lấy theo ngày chụp ảnh.</span><span>Liên hệ: <a href="mailto:sonpv.innotech@gmail.com">sonpv.innotech@gmail.com</a></span></div>
 </section>
 
 <style>
-#lien-he{border-top:1px solid var(--line);padding:48px max(2.5vw,14px) 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;font-size:15px}
-#lien-he h2{margin:0;font-size:clamp(28px,4vw,44px);font-weight:500;letter-spacing:-.02em;line-height:1.05}
-#lien-he p{margin:0;color:var(--mut)}
-</style>
-<footer id="lien-he">
-  <h2>Liên hệ</h2>
-  <p>Công trình FPT TBA GĐ1 – tuyến cáp ngầm, hố ga và trạm Kiosk – RMU.<br>Ảnh chọn lọc từ hồ sơ hiện trường; ngày thi công lấy theo ngày chụp.</p>
-  <p>Email<br><a href="mailto:sonpv.innotech@gmail.com">sonpv.innotech@gmail.com</a></p>
-</footer>
-
-<style>
-.lb{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;grid-template-rows:minmax(0,1fr) auto}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(236,235,232,.97);display:none;grid-template-rows:minmax(0,1fr) auto}
 .lb.on{display:grid}
-.lb .st{position:relative;margin:60px clamp(8px,6vw,96px) 10px}
+.lb .st{position:relative;margin:56px clamp(8px,6vw,96px) 10px}
 .lb .st img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.lb .cp{padding:0 max(2.5vw,14px) 22px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:14px}
-.lb .cp h3{margin:0;font-size:18px;font-weight:600}
+.lb .cp{padding:0 clamp(16px,3vw,40px) 22px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.lb .cp h3{margin:0;font-size:17px;font-weight:500}
 .lb .cp p{margin:2px 0 0;color:var(--mut);max-width:70ch}
-.lb button{position:absolute;min-width:44px;min-height:44px;border:0;background:transparent;cursor:pointer;font-size:13px;text-transform:uppercase;font-weight:500}
-.lb .x{top:10px;right:max(2.5vw,10px)}.lb .pv{left:max(1vw,4px);top:48%}.lb .nx{right:max(1vw,4px);top:48%}
-.lb .pv,.lb .nx{font-size:30px;font-weight:400}
+.lb button{position:absolute;min-width:44px;min-height:44px;border:0;background:none;cursor:pointer}
+.lb .x{top:10px;right:clamp(10px,3vw,40px);font-size:13px}
+.lb .pv,.lb .nx{top:48%;font-size:30px}.lb .pv{left:6px}.lb .nx{right:6px}
 </style>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Xem ảnh lớn">
-  <div class="st" id="lbSt"></div>
-  <div class="cp" id="lbCp"></div>
+  <div class="st" id="lbSt"></div><div class="cp" id="lbCp"></div>
   <button class="x" id="lbx">Đóng ✕</button>
   <button class="pv" id="lbp" aria-label="Ảnh trước">‹</button>
   <button class="nx" id="lbn" aria-label="Ảnh sau">›</button>
@@ -141,155 +145,102 @@ body.arc #hall{display:none}
 const P = window.PHOTOS || [];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = d => { const [y,m,dd] = String(d).split("-"); return dd ? `${dd}/${m}/${y}` : "—"; };
-const num = i => String(i+1).padStart(3,"0");
 const groups = [...new Set(P.map(p => p.g))];
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pad = n => String(n).padStart(2, "0");
+document.getElementById("supN").textContent = P.length;
+const lb = document.getElementById("lb"), st = document.getElementById("lbSt"), cp = document.getElementById("lbCp");
 
-/* ---------- Hành lang 3D ---------- */
-const hall = document.getElementById("hall"), stage = document.getElementById("stage");
-const GAP = 340, LEAD = 900;                     // khoảng cách giữa các ảnh theo chiều sâu
-const depth = LEAD + P.length * GAP;
-hall.style.height = `calc(100vh + ${Math.round(depth * 0.9)}px)`;
-let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const cards = P.map((p, i) => {
-  const el = document.createElement("figure");
-  el.className = "card3"; el.tabIndex = 0; el.dataset.i = i;
-  el.setAttribute("aria-label", `${num(i)} ${p.t}`);
-  el.innerHTML = `<img src="anh/${esc(p.id)}-t.jpg" alt="" loading="lazy" decoding="async">`;
-  stage.insertBefore(el, stage.firstChild);
-  const side = i % 2 ? 1 : -1, land = p.w > p.h;
-  return {el, p, i, side, land, z: -(LEAD + i * GAP), jx: rnd(), jy: rnd() - .5};
-});
-const core = { t: document.getElementById("coreT"), s: document.getElementById("coreSub"), n: document.getElementById("coreN") };
-const cap = document.getElementById("cap"), prog = document.getElementById("prog");
-let cam = 0, target = 0, mx = 0, smx = 0, hot = null, lastG = "";
+/* ---------- Quả cầu ảnh ---------- */
+const ball = document.getElementById("ball"), scene = document.getElementById("scene"), bl = document.getElementById("bl"), cnt = document.getElementById("cnt");
+const LATS = [-68, -51, -34, -17, 0, 17, 34, 51, 68];
+let tiles = [];
+const intro = `<p>Từ những nhát đào mương đầu tiên đến lắp đặt thiết bị trạm Kiosk, ${P.length} khung hình ghi lại từng hạng mục của công trình FPT TBA GĐ1.</p>`;
+bl.innerHTML = intro;
 
-const layout = () => {
-  const W = innerWidth, H = innerHeight, small = W < 600;
-  const base = small ? W * .42 : Math.min(300, W * .2);
-  for (const c of cards) {
-    c.w = c.land ? base * 1.35 : base; c.h = c.land ? base * 1.35 * .72 : base * 1.3;
-    c.x = c.side * ((small ? W * .30 : W * .27) + c.jx * W * .06);
-    c.y = c.jy * H * (small ? .12 : .2);
-    c.el.style.width = c.w + "px"; c.el.style.height = c.h + "px";
-    c.el.style.marginLeft = -c.w / 2 + "px"; c.el.style.marginTop = -c.h / 2 + "px";
-  }
+const build = () => {
+  const W = innerWidth, H = innerHeight;
+  const R = Math.min(W * (W < 700 ? .42 : .30), H * .40);
+  const th = R * .27, tw = th * 1.42, step = tw * 1.05;
+  let k = 0, html = "", meta = [];
+  LATS.forEach((lat, li) => {
+    const ring = 2 * Math.PI * R * Math.cos(lat * Math.PI / 180);
+    const n = Math.max(4, Math.floor(ring / step)), off = (li % 2) * 180 / n;
+    const s = 1 - Math.abs(lat) / 300;                    // ô gần cực nhỏ lại một chút
+    for (let j = 0; j < n; j++) {
+      const lon = j * 360 / n + off, i = (k * 37) % P.length, p = P[i];   // trộn ảnh để các hạng mục xen kẽ trên cầu
+      html += `<figure class="tile" data-i="${i}" style="width:${(tw*s).toFixed(1)}px;height:${(th*s).toFixed(1)}px;margin:${(-th*s/2).toFixed(1)}px 0 0 ${(-tw*s/2).toFixed(1)}px;transform:rotateY(${lon.toFixed(2)}deg) rotateX(${(-lat).toFixed(2)}deg) translateZ(${R.toFixed(1)}px)"><img src="anh/${esc(p.id)}-t.jpg" alt="" decoding="async"></figure>`;
+      meta.push({lon, lat, i}); k++;
+    }
+  });
+  ball.innerHTML = html;
+  tiles = [...ball.children].map((el, n) => ({el, ...meta[n]}));
 };
-let autoOn = true, resumeAt = 0, acc = 0, lastT = performance.now(), endAt = 0;
-const SPEED = 110;                                // px cuộn mỗi giây khi tự chạy
-const playBtn = document.getElementById("play");
-const setAuto = on => { autoOn = on; playBtn.setAttribute("aria-pressed", on); playBtn.textContent = on ? "❚❚ Tạm dừng" : "▶ Tự chạy"; resumeAt = 0; };
-playBtn.addEventListener("click", () => setAuto(!autoOn));
-const nudge = () => { resumeAt = performance.now() + 2500; };   // người xem tự cuộn: nhường 2,5 giây rồi chạy tiếp
-addEventListener("wheel", nudge, {passive: true});
-addEventListener("touchstart", nudge, {passive: true});
-addEventListener("keydown", e => { if (["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes(e.key)) nudge(); });
-const autoStep = now => {
-  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
-  const busy = !autoOn || hot || lb.classList.contains("on") || document.body.classList.contains("arc") || now < resumeAt;
-  if (busy) { endAt = 0; return; }
-  const max = hall.offsetTop + hall.offsetHeight - innerHeight - 2;
-  if (scrollY >= max) {                            // hết hành lang: nghỉ 2 giây rồi quay lại đầu
-    if (!endAt) endAt = now + 2000;
-    else if (now > endAt) { endAt = 0; scrollTo(0, 0); cam = target = 0; }
-    return;
+
+let rotY = 0, rotX = -12, vel = .09, hot = null, drag = null, lastT = performance.now();
+const AUTO = .09;                                          // độ/khung ~ tốc độ tự xoay
+const frame = now => {
+  const dt = Math.min(48, now - lastT) / 16.7; lastT = now;
+  const paused = hot || drag || lb.classList.contains("on") || document.body.classList.contains("arc");
+  if (!paused) rotY += vel * dt;
+  if (!drag) vel += (AUTO - vel) * .03 * dt;               // sau khi kéo, quán tính trở về tốc độ tự xoay
+  ball.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  let best = null, bz = -2;
+  const ry = rotY * Math.PI / 180, rx = rotX * Math.PI / 180;
+  for (const t of tiles) {
+    const lo = t.lon * Math.PI / 180 + ry, la = t.lat * Math.PI / 180;
+    const z = Math.cos(la) * Math.cos(lo) * Math.cos(rx) - Math.sin(la) * Math.sin(rx);
+    const sh = Math.max(0, .4 - z * .48);                   // ô ở rìa tối dần như được chiếu sáng từ trước
+    if (Math.abs(sh - (t.sh ?? -1)) > .02) { t.el.style.setProperty("--shade", `rgba(30,30,28,${sh.toFixed(2)})`); t.sh = sh; }
+    if (z > bz) { bz = z; best = t; }
   }
-  acc += SPEED * dt;
-  const step = Math.floor(acc);
-  if (step >= 1) { acc -= step; scrollTo(0, scrollY + step); }
-};
-const frame = () => {
-  autoStep(performance.now());
-  cam += (target - cam) * (reduce ? 1 : .085);
-  smx += (mx - smx) * .06;
-  stage.style.perspectiveOrigin = `${50 + smx * 8}% 50%`;
-  let near = null, nearD = 1e9;
-  for (const c of cards) {
-    const z = c.z + cam;
-    if (z > 700 || z < -5200) { if (c.vis !== false) { c.el.style.visibility = "hidden"; c.vis = false; } continue; }
-    if (c.vis !== true) { c.el.style.visibility = "visible"; c.vis = true; }
-    const fade = Math.min(1, Math.max(0, (z + 5200) / 1600)) * Math.min(1, Math.max(0, (700 - z) / 300));
-    const rot = c.side * -48 + smx * -6;
-    const lift = c === hot ? 1.08 : 1;
-    c.el.style.transform = `translate3d(${c.x}px,${c.y}px,${z}px) rotateY(${rot}deg) scale(${lift})`;
-    c.el.style.opacity = fade.toFixed(3);
-    c.el.style.zIndex = Math.round(10000 + z);
-    const d = Math.abs(z + 900); if (d < nearD) { nearD = d; near = c; }
-  }
-  const pr = Math.min(1, Math.max(0, cam / depth));
-  prog.style.width = (pr * 100).toFixed(2) + "%";
-  const intro = cam < LEAD * .55;
-  const g = intro ? "" : (near ? near.p.g : "");
-  if (g !== lastG) {
-    lastG = g;
-    core.t.style.opacity = 0;
-    setTimeout(() => {
-      if (!g) { core.s.textContent = "Công trình FPT TBA GĐ1"; core.t.textContent = "Hình ảnh thi công"; core.n.textContent = `${P.length} ảnh · Cuộn để đi vào`; }
-      else { const n = P.filter(p => p.g === g).length; core.s.textContent = `Hạng mục ${groups.indexOf(g) + 1} / ${groups.length}`; core.t.textContent = g; core.n.textContent = `${n} ảnh`; }
-      core.t.style.opacity = 1;
-    }, 180);
-  }
-  if (!hot) showCap(near && !intro ? near : null, false);
+  if (best) { const txt = `${pad(groups.indexOf(P[best.i].g) + 1)} / ${pad(groups.length)}`; if (cnt.textContent !== txt) cnt.textContent = txt; }
   requestAnimationFrame(frame);
 };
-const showCap = (c, strong) => {
-  if (!c) { cap.style.opacity = 0; return; }
-  const p = c.p;
-  cap.style.opacity = strong ? 1 : .85;
-  if (cap.dataset.i == c.i) return;
-  cap.dataset.i = c.i;
-  cap.innerHTML = `<span class="n">${num(c.i)} / ${P.length}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>
-    <div class="meta"><i></i>${esc(fmt(p.date))} · ${esc(p.loc)}</div>`;
-};
-const onScroll = () => { target = Math.max(0, (scrollY - hall.offsetTop) / .9); };
-addEventListener("scroll", onScroll, {passive: true});
-addEventListener("resize", layout);
-addEventListener("pointermove", e => { if (e.pointerType === "mouse") mx = e.clientX / innerWidth - .5; });
-stage.addEventListener("pointerover", e => { const f = e.target.closest(".card3"); if (!f) return;
-  hot = cards[+f.dataset.i]; f.classList.add("hot"); stage.classList.add("hovering"); showCap(hot, true); });
-stage.addEventListener("pointerout", e => { const f = e.target.closest(".card3"); if (!f) return;
-  f.classList.remove("hot"); stage.classList.remove("hovering"); hot = null; });
-stage.addEventListener("focusin", e => { const f = e.target.closest(".card3"); if (f) { hot = cards[+f.dataset.i]; showCap(hot, true);
-  scrollTo({top: hall.offsetTop + (-hot.z - 900) * .9, behavior: "smooth"}); } });
-stage.addEventListener("focusout", () => { hot = null; });
-stage.addEventListener("click", e => { const f = e.target.closest(".card3"); if (f) open(P, +f.dataset.i); });
-stage.addEventListener("keydown", e => { const f = e.target.closest(".card3"); if (f && e.key === "Enter") open(P, +f.dataset.i); });
 
-/* ---------- Danh mục (lưới) ---------- */
+const caption = i => { const p = P[i];
+  bl.innerHTML = `<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><p class="m">${esc(fmt(p.date))} · ${esc(p.loc)}</p>`; };
+const unhot = () => { if (!hot) return; hot.classList.remove("hot"); ball.classList.remove("hov"); hot = null; bl.innerHTML = intro; };
+ball.addEventListener("pointerover", e => { const t = e.target.closest(".tile"); if (!t || drag || e.pointerType === "touch") return;
+  if (hot && hot !== t) hot.classList.remove("hot");
+  hot = t; t.classList.add("hot"); ball.classList.add("hov"); caption(+t.dataset.i); });
+ball.addEventListener("pointerout", e => { const t = e.target.closest(".tile"); if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return; unhot(); });
+
+/* kéo để xoay */
+let moved = 0;
+scene.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, t: performance.now()}; moved = 0; scene.classList.add("drag"); });
+addEventListener("pointermove", e => { if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy);
+  if (moved > 6) unhot();
+  rotY += dx * .3; rotX = Math.max(-45, Math.min(45, rotX - dy * .2));
+  const now = performance.now(); vel = Math.max(-3, Math.min(3, dx * .3 / Math.max(8, now - drag.t) * 16.7)); drag = {x: e.clientX, y: e.clientY, t: now}; });
+addEventListener("pointerup", () => { if (drag) { drag = null; scene.classList.remove("drag"); } });
+scene.addEventListener("click", e => { const t = e.target.closest(".tile"); if (t && moved < 6) open(P, +t.dataset.i); });
+
+/* ---------- Danh mục ---------- */
 let cur = "Tất cả", shown = P;
 const chips = document.getElementById("chips"), grid = document.getElementById("grid");
 document.getElementById("aSub").textContent = `${P.length} ảnh · ${groups.length} hạng mục · Di chuột vào ảnh để xem diễn giải`;
 const drawArc = () => {
   chips.innerHTML = ["Tất cả", ...groups].map(g => `<button type="button" data-g="${esc(g)}" aria-pressed="${g===cur}">${esc(g)}<span>${g==="Tất cả"?P.length:P.filter(p=>p.g===g).length}</span></button>`).join("");
   shown = P.filter(p => cur === "Tất cả" || p.g === cur);
-  grid.innerHTML = shown.map((p, i) => `<figure class="card" tabindex="0" data-i="${i}">
-    <img src="anh/${esc(p.id)}-t.jpg" alt="${esc(p.t)}" loading="lazy" decoding="async">
-    <span class="n">${num(P.indexOf(p))}</span>
+  grid.innerHTML = shown.map((p, i) => `<figure class="card" tabindex="0" data-i="${i}"><img src="anh/${esc(p.id)}-t.jpg" alt="${esc(p.t)}" loading="lazy" decoding="async">
     <figcaption class="info"><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>${esc(fmt(p.date))} · ${esc(p.loc)}</figcaption></figure>`).join("");
 };
 chips.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cur = b.dataset.g; drawArc(); } });
 grid.addEventListener("click", e => { const c = e.target.closest(".card"); if (c) open(shown, +c.dataset.i); });
 grid.addEventListener("keydown", e => { const c = e.target.closest(".card"); if (c && e.key === "Enter") open(shown, +c.dataset.i); });
-
-const route = () => {
-  const arc = location.hash === "#danh-muc";
-  if (arc !== document.body.classList.contains("arc")) scrollTo(0, 0);
-  document.body.classList.toggle("arc", arc);
-  document.getElementById("toArchive").textContent = arc ? "Hành lang" : "Danh mục";
-  if (arc) drawArc();
-};
-document.getElementById("toArchive").onclick = () => { location.hash = document.body.classList.contains("arc") ? "" : "danh-muc"; scrollTo(0, 0); };
-document.getElementById("toHall").onclick = e => { e.preventDefault(); history.replaceState(null, "", location.pathname); route(); scrollTo(0, 0); };
+const route = () => { const arc = location.hash === "#danh-muc"; document.body.classList.toggle("arc", arc); if (arc) { drawArc(); scrollTo(0, 0); } };
+["goArc", "plus", "openArc"].forEach(id => document.getElementById(id).onclick = () => { location.hash = "danh-muc"; });
+document.getElementById("back").onclick = () => { history.replaceState(null, "", location.pathname); route(); };
 addEventListener("hashchange", route);
 
 /* ---------- Xem ảnh lớn ---------- */
-const lb = document.getElementById("lb"), st = document.getElementById("lbSt"), cp = document.getElementById("lbCp");
 let L = P, at = 0;
 const show = i => { at = (i + L.length) % L.length; const p = L[at];
   st.innerHTML = `<img src="anh/${esc(p.id)}.jpg" alt="${esc(p.t)}">`;
   cp.innerHTML = `<div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div><p>${esc(fmt(p.date))} · ${esc(p.loc)} · ${at + 1} / ${L.length}</p>`; };
-const open = (list, i) => { L = list; show(i); lb.classList.add("on"); document.body.style.overflow = "hidden"; document.getElementById("lbx").focus(); };
-const close = () => { lb.classList.remove("on"); document.body.style.overflow = ""; };
+const open = (list, i) => { L = list; show(i); lb.classList.add("on"); document.getElementById("lbx").focus(); };
+const close = () => lb.classList.remove("on");
 document.getElementById("lbx").onclick = close;
 document.getElementById("lbp").onclick = () => show(at - 1);
 document.getElementById("lbn").onclick = () => show(at + 1);
@@ -298,7 +249,8 @@ addEventListener("keydown", e => { if (!lb.classList.contains("on")) return;
 let sx = 0; st.addEventListener("touchstart", e => sx = e.touches[0].clientX, {passive: true});
 st.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1)); });
 
-layout(); route(); onScroll(); requestAnimationFrame(frame);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(build, 150); });
+build(); route(); requestAnimationFrame(frame);
 }
 </script>
 </body>
