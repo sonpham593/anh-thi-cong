@@ -69,14 +69,14 @@ h1{margin:0;font-weight:400;font-size:clamp(30px,3.6vw,50px);line-height:1.02;le
   <style>
   .scene{position:absolute;inset:0;perspective:1400px;display:grid;place-items:center;cursor:grab;touch-action:pan-y}
   .scene.drag{cursor:grabbing}
-  .ball{position:relative;width:0;height:0;transform-style:preserve-3d;will-change:transform}
-  .tile{position:absolute;left:0;top:0;margin:0;border-radius:7px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:zoom-in;background:#d9d8d4}
+  .ball{position:relative;width:0;height:0;transform-style:preserve-3d}
+  .tile{position:absolute;left:0;top:0;margin:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:zoom-in;background:#d9d8d4}
   .tile img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;transition:filter .25s}
   .tile::after{content:"";position:absolute;inset:0;background:var(--shade,transparent);pointer-events:none}
-  .ball.hov .tile img{filter:grayscale(.75) brightness(1.06)}
+  .ball.hov .tile img{filter:grayscale(.35) brightness(1.03)}
   .ball.hov .tile.hot img{filter:none}
   .tile{transition:box-shadow .35s}
-  .tile.hot{--z:var(--pop);--s:2.3;outline:2px solid #fff;outline-offset:-2px;box-shadow:0 18px 40px rgba(0,0,0,.28);transition:box-shadow .35s}
+  .tile.hot{--z:var(--pop);--s:1;outline:3px solid #fff;outline-offset:-3px;box-shadow:0 18px 40px rgba(0,0,0,.28);transition:box-shadow .35s}
   .tile.grow{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
   .tile.hot::after{background:transparent}
   </style>
@@ -154,6 +154,7 @@ const lb = document.getElementById("lb"), st = document.getElementById("lbSt"), 
 
 /* ---------- Quả cầu ảnh ---------- */
 const ball = document.getElementById("ball"), scene = document.getElementById("scene"), bl = document.getElementById("bl"), cnt = document.getElementById("cnt");
+const BIG = 2.3;                                           // tỉ lệ phóng khi di chuột vào ảnh
 const LATS = [-68, -51, -34, -17, 0, 17, 34, 51, 68];
 let tiles = [];
 const intro = `<p>Từ những nhát đào mương đầu tiên đến lắp đặt thiết bị trạm Kiosk, ${P.length} khung hình ghi lại từng hạng mục của công trình FPT TBA GĐ1.</p>`;
@@ -167,10 +168,10 @@ const build = () => {
   LATS.forEach((lat, li) => {
     const ring = 2 * Math.PI * R * Math.cos(lat * Math.PI / 180);
     const n = Math.max(4, Math.floor(ring / step)), off = (li % 2) * 180 / n;
-    const s = 1 - Math.abs(lat) / 300;                    // ô gần cực nhỏ lại một chút
+    const s = (1 - Math.abs(lat) / 300) * BIG;            // ô gần cực nhỏ lại; dựng ở cỡ lớn rồi thu nhỏ để ảnh luôn nét
     for (let j = 0; j < n; j++) {
       const lon = j * 360 / n + off, i = (k * 37) % P.length, p = P[i];   // trộn ảnh để các hạng mục xen kẽ trên cầu
-      html += `<figure class="tile" data-i="${i}" style="width:${(tw*s).toFixed(1)}px;height:${(th*s).toFixed(1)}px;margin:${(-th*s/2).toFixed(1)}px 0 0 ${(-tw*s/2).toFixed(1)}px;transform:rotateY(${lon.toFixed(2)}deg) rotateX(${(-lat).toFixed(2)}deg) translateZ(${R.toFixed(1)}px) translateZ(var(--z,0px)) scale(var(--s,1))"><img src="anh/${esc(p.id)}-t.jpg" alt="" decoding="async"></figure>`;
+      html += `<figure class="tile" data-i="${i}" style="width:${(tw*s).toFixed(1)}px;height:${(th*s).toFixed(1)}px;margin:${(-th*s/2).toFixed(1)}px 0 0 ${(-tw*s/2).toFixed(1)}px;transform:rotateY(${lon.toFixed(2)}deg) rotateX(${(-lat).toFixed(2)}deg) translateZ(${R.toFixed(1)}px) translateZ(var(--z,0px)) scale(var(--s,${(1/BIG).toFixed(4)}))"><img src="anh/${esc(p.id)}-m.jpg" alt="" decoding="async"></figure>`;
       meta.push({lon, lat, i}); k++;
     }
   });
@@ -192,7 +193,7 @@ const frame = now => {
   for (const t of tiles) {
     const lo = t.lon * Math.PI / 180 + ry, la = t.lat * Math.PI / 180;
     const z = Math.cos(la) * Math.cos(lo) * Math.cos(rx) - Math.sin(la) * Math.sin(rx);
-    const sh = Math.max(0, .4 - z * .48);                   // ô ở rìa tối dần như được chiếu sáng từ trước
+    const sh = Math.max(0, .26 - z * .34);                   // ô ở rìa tối dần như được chiếu sáng từ trước
     if (Math.abs(sh - (t.sh ?? -1)) > .02) { t.el.style.setProperty("--shade", `rgba(30,30,28,${sh.toFixed(2)})`); t.sh = sh; }
     if (z > bz) { bz = z; best = t; }
   }
@@ -206,7 +207,7 @@ const unhot = () => { if (!hot) return; const h = hot; h.classList.remove("hot")
 ball.addEventListener("pointerover", e => { const t = e.target.closest(".tile"); if (!t || drag || e.pointerType === "touch") return;
   if (hot && hot !== t) hot.classList.remove("hot");
   hot = t; t.classList.add("grow", "hot");
-  const im = t.querySelector("img"); if (im.src.endsWith("-t.jpg")) { const hi = new Image(); hi.onload = () => { im.src = hi.src; }; hi.src = im.src.replace("-t.jpg", ".jpg"); } ball.classList.add("hov"); caption(+t.dataset.i); });
+  const im = t.querySelector("img"); if (im.src.endsWith("-m.jpg")) { const hi = new Image(); hi.onload = () => { im.src = hi.src; }; hi.src = im.src.replace("-m.jpg", ".jpg"); } ball.classList.add("hov"); caption(+t.dataset.i); });
 ball.addEventListener("pointerout", e => { const t = e.target.closest(".tile"); if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return; unhot(); });
 
 /* kéo để xoay */
