@@ -206,7 +206,7 @@ const unhot = () => { if (!hot) return; const h = hot; h.classList.remove("hot")
 ball.addEventListener("pointerover", e => { const t = e.target.closest(".tile"); if (!t || drag || e.pointerType === "touch") return;
   if (hot && hot !== t) hot.classList.remove("hot");
   hot = t; t.classList.add("grow", "hot");
-  const im = t.querySelector("img"); if (im.src.endsWith("-t.jpg")) { const hi = new Image(); hi.onload = () => { im.src = hi.src; }; hi.src = im.src.replace("-t.jpg", ".jpg"); }   // ảnh nét khi phóng to ball.classList.add("hov"); caption(+t.dataset.i); });
+  const im = t.querySelector("img"); if (im.src.endsWith("-t.jpg")) { const hi = new Image(); hi.onload = () => { im.src = hi.src; }; hi.src = im.src.replace("-t.jpg", ".jpg"); } ball.classList.add("hov"); caption(+t.dataset.i); });
 ball.addEventListener("pointerout", e => { const t = e.target.closest(".tile"); if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return; unhot(); });
 
 /* kéo để xoay */
