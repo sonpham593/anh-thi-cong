@@ -637,7 +637,7 @@ function step(dt) {
 }
 function arrive() {
   const n = Math.round(S.p); S.p = n; S.arrived = n;
-  setPlace(n); if (n >= 2) S.lastRoom = n;
+  setPlace(n); if (n >= 2) S.lastRoom = n; bodyWalk(n > 1.3);
   evict(); S.dirty = true;
 }
 function bodyWalk(on) { if (document.body.classList.contains("walk") !== on) { document.body.classList.toggle("walk", on); layoutHead(); } }
@@ -862,6 +862,7 @@ async function boot() {
   lane(); lane(); lane();
   runClips();
 }
+window.__bowl = {S, clips};   // handy for checking the state from the console
 requestAnimationFrame(loop);
 boot();
 }
