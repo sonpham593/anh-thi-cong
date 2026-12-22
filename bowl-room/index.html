@@ -432,20 +432,37 @@ function onClip(w, m) {
   if (m.progress != null) { c.prog = m.progress; S.dirty = true; return; }
   w.busy = false;
   if (m.error) { console.warn("clip", m.clip, m.error); c.state = 3; }
-  else { c.frames = m.frames.filter((_, i) => !DUP.includes(i)); c.state = 2; }
+  else { c.frames = m.frames.filter((_, i) => !DUP.includes(i)); c.state = 2; if (settled()) prewarm(S.place); }
   S.dirty = true; runClips();
 }
 const clipOK = i => !FILM || clips[i].state === 2 || clips[i].state === 3;
-const bmps = new Map();    // "c:i" -> {b, used}
-function bitmap(c, i) {
-  const key = c + ":" + i; let o = bmps.get(key);
-  if (o) { o.used = performance.now(); return o.b; }
-  const fr = clips[c].frames; if (!fr || !fr[i]) return null;
-  o = {b:null, used:performance.now()}; bmps.set(key, o);
-  createImageBitmap(fr[i]).then(b => { o.b = b; S.dirty = true; });
-  if (bmps.size > 40) { const old = [...bmps.entries()].filter(([,v]) => v.b).sort((a,b) => a[1].used - b[1].used)[0];
-    if (old) { old[1].b.close(); bmps.delete(old[0]); slots.forEach(s => { if (s.key === old[0]) s.key = null; }); } }
+const bmps = new Map();    // "c:i" -> ImageBitmap (cache of 40)
+let wanted = [], decoding = 0;
+function bitmap(c, i) {   // returns a ready bitmap, or null (the frame is then queued by want())
+  const key = c + ":" + i, b = bmps.get(key);
+  if (b) { bmps.delete(key); bmps.set(key, b); return b; }   // refresh LRU order
   return null;
+}
+function want(list) { wanted = list; pumpDecode(); }
+function pumpDecode() {   // at most two decodes at a time, always the frames nearest the playhead first
+  while (decoding < 2) {
+    const job = wanted.find(([c,i]) => !bmps.has(c + ":" + i) && !pendingDec.has(c + ":" + i) && clips[c].frames && clips[c].frames[i]);
+    if (!job) return;
+    const [c,i] = job, key = c + ":" + i; decoding++; pendingDec.add(key);
+    createImageBitmap(clips[c].frames[i]).then(b => {
+      bmps.set(key, b); S.dirty = true;
+      while (bmps.size > 40) { const [k0, b0] = bmps.entries().next().value; b0.close(); bmps.delete(k0); slots.forEach(s => { if (s.key === k0) s.key = null; }); }
+    }).catch(() => {}).finally(() => { decoding--; pendingDec.delete(key); pumpDecode(); });
+  }
+}
+const pendingDec = new Set();
+function prewarm(n) {   // while standing still, decode the first frames of the walks out of this stop
+  const list = [];
+  for (let k = 0; k < 8; k++) {
+    if (n <= 5 && clips[n].frames) list.push([n, k]);
+    if (n >= 1 && clips[n - 1].frames) list.push([n - 1, clips[n - 1].frames.length - 1 - k]);
+  }
+  want(list);
 }
 const slots = Array.from({length:6}, () => ({key:null, tex:null, used:0}));
 function frameTex(c, i) {
@@ -512,11 +529,16 @@ function draw() {
     const cl = clips[c];
     if (cl && cl.state === 2) {
       const fi = frameAt(c, t), i0 = Math.floor(fi), i1 = Math.min(cl.frames.length - 1, i0 + 1);
-      const dir = S.v < 0 || (S.trip && S.trip.to < S.trip.from) ? -1 : 1;
-      for (let k = 1; k <= 7; k++) { const j = i0 + dir * k; if (j >= 0 && j < cl.frames.length) bitmap(c, j); }
+      const dir = S.v < 0 || (S.trip && S.trip.to < S.trip.from) || (S.keys.s && !S.keys.w) ? -1 : 1;
+      const list = [[c, i0], [c, i1]];
+      for (let k = 1; k <= 7; k++) { const j = i0 + dir * k; if (j >= 0 && j < cl.frames.length) list.push([c, j]); }
+      want(list);
       let A = frameTex(c, i0), B = frameTex(c, i1), mx = fi - i0;
       if (A && !B) { B = A; mx = 0; }
-      if (!A) { for (let d = 1; d < 12 && !A; d++) A = frameTex(c, i0 - d * dir) || null; B = A; mx = 0; }
+      if (!A) {   // not decoded yet: hold the nearest frame that is, so the picture never jumps back
+        for (let d = 1; d < 40 && !A; d++) A = frameTex(c, i0 - d * dir) || frameTex(c, i0 + d * dir) || null;
+        B = A; mx = 0;
+      }
       if (A) lastFilm = [A, B, mx];
       if (lastFilm[0]) {
         gl.useProgram(PF.p); const U = PF.U;
@@ -638,7 +660,7 @@ function step(dt) {
 function arrive() {
   const n = Math.round(S.p); S.p = n; S.arrived = n;
   setPlace(n); if (n >= 2) S.lastRoom = n; bodyWalk(n > 1.3);
-  evict(); S.dirty = true;
+  evict(); prewarm(n); S.dirty = true;
 }
 function bodyWalk(on) { if (document.body.classList.contains("walk") !== on) { document.body.classList.toggle("walk", on); layoutHead(); } }
 
