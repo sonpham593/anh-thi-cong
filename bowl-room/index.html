@@ -278,7 +278,7 @@ const PATH = [[1.3,.48,.97,0],[2,.48,.9,0],[2.5,.48,.78,0],[3,.58,.65,0],[3.5,.4
    ========================================================= */
 const $ = id => document.getElementById(id);
 const PHONE = () => innerWidth <= 820;
-const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches && !/[?&]motion=on\b/.test(location.search);   // ?motion=on plays the walk clips anyway
 const FILM = !REDUCE && "VideoDecoder" in window && "OffscreenCanvas" in window && "createImageBitmap" in window;
 const S = {
   p:1, v:0, trip:null, keys:{w:0,s:0,a:0,d:0},
