@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bowl Room</title>
+<meta name="description" content="Walk through Bowl Room, an indoor skate shop: deck wall, workbench, mini ramp and a concrete bowl.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F5F4EE;--butter:#D8F23C;--paper:#E8E5DB;--cocoa:#18191B;--ink:#000;--line:rgba(24,25,27,.2);
+  --card:rgba(245,244,238,.95);--tint:rgba(24,25,27,.1);--off:rgba(24,25,27,.22);
+  --u:clamp(.86px,min(100vw/1440,100vh/800),1.35px);--e:cubic-bezier(.2,.7,.2,1);
+  --sb:env(safe-area-inset-bottom,0px);
+}
+@media (max-width:820px){:root{--u:clamp(.9px,100vw/400,1.3px)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink)}
+body{font:500 16px/1.35 Figtree,system-ui,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--cocoa);outline-offset:3px}
+.d{font-family:Archivo,sans-serif;font-weight:900;font-stretch:65%;text-transform:uppercase;line-height:.9;letter-spacing:-.005em}
+.l{font-family:Archivo,sans-serif;font-weight:800;font-stretch:92%}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;z-index:1}
+canvas#gl.grab{cursor:grabbing}
+.ui{position:fixed;z-index:5}
+.pill{border-radius:99px}
+
+/* logo, tabs, setup button */
+#logo{left:calc(40*var(--u));top:calc(26*var(--u));font-size:calc(34*var(--u));font-stretch:72%;color:var(--cocoa);transition:color .5s var(--e)}
+body.walk #logo{color:var(--cream)}
+#tabs{left:50%;transform:translateX(-50%);top:calc(22*var(--u));height:calc(44*var(--u));padding:calc(4*var(--u));background:var(--card);display:flex;gap:calc(2*var(--u))}
+#tabs button,#chips button{font-size:calc(14.5*var(--u));padding:0 calc(22*var(--u));border-radius:99px;color:var(--cocoa);transition:background .3s var(--e),color .3s var(--e)}
+#tabs button:hover,#chips button:hover{background:var(--tint)}
+#tabs button[aria-pressed=true],#chips button[aria-current=true]{background:var(--cocoa);color:var(--cream)}
+#box{right:calc(40*var(--u));top:calc(22*var(--u));height:calc(44*var(--u));background:var(--cocoa);color:var(--cream);display:flex;align-items:center;gap:calc(10*var(--u));padding:0 calc(8*var(--u)) 0 calc(20*var(--u));font-size:calc(14.5*var(--u));transition:background .2s}
+#box:hover{background:var(--ink)}
+#cnt{width:calc(28*var(--u));height:calc(28*var(--u));border-radius:50%;background:var(--butter);color:var(--cocoa);display:grid;place-items:center;font-variant-numeric:tabular-nums;font-size:calc(13*var(--u))}
+#cnt.pop{animation:pop .45s var(--e)}
+@keyframes pop{40%{transform:scale(1.35)}}
+
+/* heading */
+#head{left:calc(40*var(--u));top:calc(96*var(--u));width:calc(330*var(--u));color:var(--cocoa);transition:color .5s var(--e)}
+body.walk #head{color:var(--cream);top:auto;bottom:var(--hb)}
+#head h1{margin:0;font-size:calc(74*var(--u))}
+#head p{margin:calc(12*var(--u)) 0 0;font-size:calc(17.5*var(--u));line-height:1.32;max-width:calc(275*var(--u))}
+#head .in{animation:rise .6s var(--e) both}
+#head p.in{animation-delay:.07s}
+@keyframes rise{from{transform:translateY(.35em);filter:blur(6px);opacity:0}}
+
+/* switches */
+#sw{left:calc(40*var(--u));bottom:calc(104*var(--u));width:calc(228*var(--u));padding:calc(8*var(--u)) calc(16*var(--u));background:var(--card);border-radius:calc(16*var(--u))}
+#sw:empty{display:none}
+#sw button{display:flex;width:100%;align-items:center;justify-content:space-between;height:calc(42*var(--u));font-weight:600;font-size:calc(15.5*var(--u));color:var(--cocoa);border-top:1px solid var(--line)}
+#sw button:first-child{border-top:0}
+.tr{position:relative;flex:none;width:calc(40*var(--u));height:calc(23*var(--u));border-radius:99px;background:var(--off);transition:background .35s var(--e)}
+.tr::after{content:"";position:absolute;left:calc(3*var(--u));top:calc(3*var(--u));width:calc(17*var(--u));height:calc(17*var(--u));border-radius:50%;background:var(--cream);transition:transform .35s var(--e),background .35s var(--e)}
+[aria-checked=true] .tr{background:var(--cocoa)}
+[aria-checked=true] .tr::after{transform:translateX(calc(17*var(--u)));background:var(--butter)}
+
+/* chips, hint */
+#chips{left:50%;transform:translateX(-50%);bottom:calc(28*var(--u) + var(--sb));padding:calc(5*var(--u));background:var(--card);display:flex;gap:calc(6*var(--u))}
+#chips button{height:calc(40*var(--u));padding:0 calc(20*var(--u))}
+#hint{left:50%;transform:translateX(-50%);bottom:calc(92*var(--u) + var(--sb));background:rgba(24,25,27,.78);color:var(--cream);font-size:calc(14.5*var(--u));height:calc(38*var(--u));display:flex;align-items:center;gap:calc(9*var(--u));padding:0 calc(16*var(--u)) 0 calc(7*var(--u));white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .4s var(--e)}
+#hint.on{opacity:1}
+#hint.wait{padding-left:calc(16*var(--u))}
+#hint kbd{font:800 calc(12*var(--u))/1 Archivo,sans-serif;font-stretch:92%;background:var(--cream);color:var(--cocoa);border-radius:99px;padding:calc(6*var(--u)) calc(10*var(--u))}
+
+/* minimap */
+#mini{right:calc(40*var(--u));top:calc(84*var(--u));width:calc(248*var(--u));aspect-ratio:3/2;border-radius:calc(16*var(--u));overflow:hidden;background:var(--paper);opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .45s var(--e),transform .45s var(--e);cursor:pointer}
+body.walk #mini{opacity:1;pointer-events:auto;transform:none}
+#mini img{position:absolute;width:calc(100%/.734);left:calc(-100% * .133 / .734);top:calc(-100% * .065 / .87);display:block}
+#mini svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* pins */
+#pins{position:fixed;inset:0;z-index:4;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;opacity:0;transition:opacity .35s var(--e)}
+#pins.on .pin{opacity:1}
+.pin.open{z-index:8}
+.tag{transform:translate(-50%,-50%);height:calc(32*var(--u));padding:0 calc(14*var(--u));border-radius:99px;background:var(--cream);color:var(--cocoa);font-size:calc(13.5*var(--u));box-shadow:0 3px 14px rgba(0,0,0,.22);white-space:nowrap;transition:background .2s,color .2s,opacity .35s var(--e)}
+.tag:hover{background:var(--cocoa);color:var(--cream)}
+.dot{width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center}
+.dot i{width:calc(26*var(--u));height:calc(26*var(--u));border-radius:50%;background:var(--cream);box-shadow:0 2px 12px rgba(0,0,0,.45);display:grid;place-items:center;transition:transform .3s var(--e)}
+.dot i::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--cocoa)}
+.dot:hover i,.pin.open .dot i{transform:scale(1.22)}
+.pop{position:absolute;width:calc(268*var(--u));padding:calc(18*var(--u)) calc(20*var(--u));background:var(--card);border-radius:calc(16*var(--u));box-shadow:0 10px 34px rgba(0,0,0,.28);color:var(--cocoa);transform-origin:0 100%;animation:card .35s var(--e) both;cursor:auto}
+@keyframes card{from{transform:scale(.92);opacity:0}}
+.pop h3{margin:0;font-size:calc(31*var(--u));font-stretch:69%}
+.pop p{margin:calc(8*var(--u)) 0 0;font-size:calc(15.5*var(--u));line-height:1.32}
+.pop .row{display:flex;align-items:center;justify-content:space-between;margin-top:calc(14*var(--u));gap:10px}
+.pop .pr{font:800 calc(22*var(--u))/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.btn{background:var(--cocoa);color:var(--cream);height:calc(40*var(--u));padding:0 calc(18*var(--u));border-radius:99px;font-size:calc(14*var(--u));white-space:nowrap;transition:background .2s}
+.btn:hover{background:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default;background:var(--cocoa)}
+
+/* setup panel */
+#setup{right:calc(40*var(--u));top:calc(78*var(--u));width:calc(340*var(--u));padding:calc(22*var(--u)) calc(24*var(--u)) calc(24*var(--u));background:var(--cream);border-radius:calc(16*var(--u));box-shadow:0 14px 44px rgba(0,0,0,.28);z-index:12;color:var(--cocoa);opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .4s var(--e),transform .4s var(--e)}
+#setup.on{opacity:1;transform:none;pointer-events:auto}
+#setup h2{margin:0 0 calc(8*var(--u));font-size:calc(38*var(--u))}
+#setup p{margin:0 0 calc(16*var(--u));font-size:calc(15.5*var(--u));line-height:1.32}
+#setup .it{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:calc(10*var(--u));height:calc(50*var(--u));border-top:1px solid var(--line);font-size:calc(15*var(--u))}
+#setup .q{display:flex;align-items:center;gap:calc(6*var(--u));font-variant-numeric:tabular-nums}
+#setup .q button{width:calc(26*var(--u));height:calc(26*var(--u));border-radius:50%;background:var(--tint);font-weight:700}
+#setup .lt{min-width:calc(64*var(--u));text-align:right;font-variant-numeric:tabular-nums}
+#setup .tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:calc(14*var(--u)) 0 calc(16*var(--u));font:800 calc(19*var(--u))/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+#setup .btn{width:100%;height:calc(46*var(--u))}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:30;background:var(--paper);display:grid;place-items:center;transition:clip-path .7s cubic-bezier(.7,0,.2,1);clip-path:inset(0 0 0 0)}
+#loader.out{clip-path:inset(0 0 100% 0)}
+#loader b{font-size:clamp(44px,9vw,130px);background:linear-gradient(90deg,var(--cocoa) var(--lp,0%),rgba(24,25,27,.16) var(--lp,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* phones */
+@media (max-width:820px){
+  #logo{font-size:24px;left:16px;top:18px}
+  #box{right:12px;top:10px;height:40px;font-size:14px;padding:0 6px 0 16px}
+  #cnt{width:28px;height:28px;font-size:13px}
+  #tabs{left:12px;transform:none;top:60px;height:42px}
+  #tabs button{font-size:14px;padding:0 14px}
+  #mini{right:12px;top:60px;width:132px;border-radius:12px}
+  #head,body.walk #head{left:16px;top:118px;bottom:auto;width:calc(100vw - 32px)}
+  #head h1{font-size:46px}
+  #head p{font-size:15px;max-width:230px}
+  #chips{left:0;right:0;transform:none;bottom:calc(10px + var(--sb));background:none;padding:0 12px;gap:6px;overflow-x:auto;scrollbar-width:none}
+  #chips::-webkit-scrollbar,#sw::-webkit-scrollbar{display:none}
+  #chips button{flex:none;height:44px;font-size:14px;padding:0 18px;background:var(--card)}
+  #sw{left:0;right:0;width:auto;bottom:calc(62px + var(--sb));background:none;padding:0 12px;border-radius:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  #sw button{flex:none;width:auto;height:44px;gap:10px;padding:0 8px 0 16px;border:0;border-radius:99px;background:var(--card);font-size:14px}
+  .tr{width:40px;height:23px}.tr::after{width:17px;height:17px;left:3px;top:3px}
+  [aria-checked=true] .tr::after{transform:translateX(17px)}
+  #hint{bottom:calc(118px + var(--sb));font-size:14px;height:36px}
+  .pop{width:min(300px,calc(100vw - 24px))}
+  #setup{left:12px;right:12px;width:auto;top:60px}
+  #setup .q button{width:40px;height:40px}
+  .dot i{width:26px;height:26px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Bowl Room, an interactive view of the skate shop"></canvas>
+<div id="pins"></div>
+
+<button class="ui d" id="logo" type="button">Bowl Room</button>
+<nav class="ui pill" id="tabs" aria-label="View">
+  <button class="l" type="button" data-v="3d" aria-pressed="true">3D view</button>
+  <button class="l" type="button" data-v="walk" aria-pressed="false">Walk</button>
+  <button class="l" type="button" data-v="plan" aria-pressed="false">Plan</button>
+</nav>
+<button class="ui pill l" id="box" type="button" aria-expanded="false" aria-controls="setup">Your setup <span id="cnt">0</span></button>
+
+<div class="ui" id="head" aria-live="polite"><h1 class="d"></h1><p></p></div>
+<div class="ui" id="sw" aria-label="Switches"></div>
+<div class="ui pill" id="hint"></div>
+<nav class="ui pill" id="chips" aria-label="Rooms"></nav>
+<div class="ui" id="mini" role="button" tabindex="0" aria-label="Open the plan">
+  <img alt="" id="miniImg">
+  <svg viewBox="0 0 300 200" aria-hidden="true"><g id="me"><path d="M0 0 L-26 -46 A53 53 0 0 1 26 -46Z" fill="rgba(245,244,238,.82)"/><circle r="8.5" fill="#18191B" stroke="#D8F23C" stroke-width="3.5"/></g></svg>
+</div>
+<section class="ui" id="setup" aria-label="Your setup"></section>
+<div id="loader"><b class="d">Bowl Room</b></div>
+
+<script>
+{
+/* =========================================================
+   DATA
+   ========================================================= */
+const CF = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/";
+const SMALL = Math.min(innerWidth, innerHeight) < 700;
+const img = (u, w) => `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(CF + u)}&w=${w || (SMALL ? 1920 : 3072)}&q=86`;
+
+// photo slots: 0 base, 1 flood off, 2 neon off, 3 lamps off, 4 decks gone, 5 shutter closed, 6 flood off + decks/shutter
+const NODES = [
+  {name:"Plan", wide:false, ph:["hf_20261221_044141_ed7bfc65-5954-421a-bc50-8860ff7ae455.png"]},
+  {name:"Skate shop", wide:false, rect:[.325,.64,.475,.815], ph:[
+    "hf_20261221_043926_7216fe74-91e9-4d1b-8f9a-d693889fe682.f482e543dda363ff133250483009d3388c56644bd115280b905885d9096ceff9.png",
+    "hf_20261221_044145_f1fc9544-ea25-4360-8e44-edd37b434f88.4b2a554d7cc12f397c5812a90dcefc9c795018ee6917a7c6cc60b761eb26660c.png",
+    "hf_20261221_044145_9de6230c-659b-4203-9916-ff0fa84d3fde.cf58d6acbaf4c9d9f4d1070593e8b3d92d8f5dc506f38c03c9413232ad7825f4.png",
+    "hf_20261221_044237_b7f1fefb-4145-4bff-a32f-1b93ce5c5502.28510f5c100da932856b817b093dcb74be24f42a8b3a8a4130af55e4bd3d4505.png",
+    "hf_20261221_044253_a8bfb784-8dd8-49ae-b41b-5ff939049c91.6877027562d1d37a509ef8ced93a46e5051f884a32b377075bee2739c2c6d030.png",
+    "hf_20261221_044309_33f44cc1-eecf-4e4b-ab63-f91c37139ae1.7e2feb4176129822728a6e28bdb7baa347ccc18470be061df0e25dd61d579467.png",
+    "hf_20261221_044537_6a241019-24cb-4b82-a9be-b9003e9bf3b9.c22ffd2db3b7f74be69fed418b92123eec2c5dc179722c4172366a65155c0a0e.png"]},
+  {name:"Street", wide:true, rect:[.295,.33,.72,.835], ph:[
+    "hf_20261221_043930_555e99a6-f731-4236-844e-769a94edcb08.png",
+    "hf_20261221_044316_a3e4a779-f4ec-4715-adff-bcee3fc39d6a.9b572b1614b464d2aa5c2a241bb08df3deef7b4f4134e0b336f1d5ddbeb7fee5.png",
+    null,
+    "hf_20261221_044311_bcb6d24a-3eec-4af3-885f-d5d763e464ca.9f885d024f011a0947c3bc4afdd81580d8b4e144271164b826334ba9579967ad.png",
+    null,
+    "hf_20261221_044314_77e457a1-7a36-4584-aed6-a7159d42005e.b6667f21deb6f736050034d6b1dba8e50ae00e85ef5870b115e5f53a2207494d.png",
+    "hf_20261221_044552_f66013f6-1c1b-4272-8ab7-ad6a5a223728.e891df83b3929b4b598c978a0483bec27585bec0e799b66a4b24c8eb20fc62f6.png"]},
+  {name:"Deck wall", wide:true, ph:[
+    "hf_20261221_043929_03c8fcb7-2d3e-47a8-b8f2-83e63b4de132.png",
+    "hf_20261221_044313_77db4135-bc13-4987-ad12-05fbd8ee1274.aed97de95cef5b6ff805e217fc5192c93e12e7f95265ab8a52fd141e530ba9ac.png",
+    null, null,
+    "hf_20261221_044340_e0a3208c-52c1-488a-b05a-14fa68695a52.8d220686f443950329c8250d064a9cef118e50cfaa95ec9d04eabd97ee36b948.png",
+    null,
+    "hf_20261221_045159_bc9872cf-9143-40a1-b2c8-8146166cc929.4b2a4003eb9af9d26fb458835aed02feba8311e128d37c975a8e310495f42395.png"]},
+  {name:"Workbench", wide:true, ph:[
+    "hf_20261221_043928_48ea3e4d-99b9-42dc-950e-ee60c2ce7f3e.png",
+    "hf_20261221_044407_b5ec977b-6f0d-45da-b406-90a9c9620823.e2093093c206f1f231c3eae66fdb13c6283d1a6626463062566609ae43d2970f.png"]},
+  {name:"Mini ramp", wide:true, ph:[
+    "hf_20261221_043929_31288735-0b00-4550-a684-dfa068b67105.png",
+    "hf_20261221_044409_a988c318-712d-43ad-bbaf-3b2e43419af8.b35371ae390418b623bd39593021bc305a7867a5910eeedc9cd926eb326725da.png",
+    "hf_20261221_044412_afc3fff6-79e5-4f7d-bd6d-9c903e5cf66e.4a83bb5f1579dbabb7596ca850b90d33a3ccff2f5556d52a4bb3e4227b05f7f2.png"]},
+  {name:"Bowl", wide:true, ph:[
+    "hf_20261221_043931_05dcf0c4-49c8-4cbf-b220-06033080ae1d.png",
+    "hf_20261221_044415_d10a129c-c21a-4384-a1b6-fcdebd6f918e.fa5d10fbb519b81b92a64ae37dbe1542a5476c9588d5fdab49741c35b0869071.png",
+    "hf_20261221_044419_9d4a3f99-cf41-4535-ae7d-6f83496a9057.eb5c412d22c1451e8d0e8099c8fa28e3a353356daa83985afda7c7265f511535.png"]}
+];
+const CLIPS = [
+  "hf_20261221_044538_571b95b5-498e-4aad-b380-d83f412dcd64.mp4",
+  "hf_20261221_044145_89e57d93-e187-495c-9dac-fd10f01bc2e9.mp4",
+  "hf_20261221_044146_b82cb273-2328-4aec-923b-e9c1dd82819f.mp4",
+  "hf_20261221_044147_d02cb97e-0536-4845-af5b-c5cd17193fde.mp4",
+  "hf_20261221_044146_ce0b37f5-d85d-4c7b-b629-f27f77206e37.mp4",
+  "hf_20261221_044145_6f519422-0f9f-4d08-a328-fe78b4c398aa.mp4"
+].map(u => CF + u);
+const TABLES = [
+  [0,.0635,.122,.1782,.2325,.2859,.3392,.3923,.4457,.4994,.5546,.6109,.6688,.7306,.7972,.8766,1],
+  [0,.0829,.1514,.2107,.263,.3124,.3608,.4093,.4578,.5063,.556,.6075,.6604,.7144,.7724,.8404,1],
+  [0,.0569,.1114,.1638,.2148,.2652,.3155,.3661,.4182,.4733,.5318,.5915,.6532,.718,.7877,.8682,1],
+  [0,.0647,.1269,.188,.2489,.3101,.3706,.4298,.4879,.5452,.6024,.6591,.7158,.7736,.8344,.9015,1],
+  [0,.0644,.1223,.1775,.2315,.2848,.3374,.3893,.4405,.491,.542,.5947,.652,.7164,.7857,.8641,1],
+  [0,.0666,.127,.1847,.2414,.2973,.3523,.407,.4618,.5168,.5714,.6249,.6786,.7344,.7963,.8747,1]
+];
+const DUP = [24,49,74,99,129];
+const SWITCHES = [
+  {k:"flood", label:"Floodlights", slot:1},
+  {k:"neon", label:"Neon sign", slot:2},
+  {k:"lamps", label:"Street lamps", slot:3},
+  {k:"decks", label:"Fresh decks", slot:4},
+  {k:"shutter", label:"Shutter", slot:5}
+];
+const COPY = [
+  ["The plan","One shutter, four rooms. Pick a room and walk in.",[]],
+  ["Skate shop","Roof off, wax on. Flip a switch, or pick a room and walk in.",["flood","neon","lamps","decks","shutter"]],
+  ["Street","Shutter up at ten, lights out when the last one leaves.",["flood","lamps","shutter"]],
+  ["Deck wall","Two hundred decks, one bowl. Tap a dot to build your setup.",["flood","decks"]],
+  ["Workbench","Every board is built here, by hand, while you wait.",["flood"]],
+  ["Mini ramp","Four feet of birch ply. Resurfaced every spring.",["flood","neon"]],
+  ["Bowl","Poured in one go, polished by ten years of wheels.",["flood","neon"]]
+];
+const ROOMS = ["Street","Deck wall","Workbench","Mini ramp","Bowl"];   // nodes 2..6
+const T = (x,y,room) => ({tag:1, x, y, title:room, go:ROOMS.indexOf(room) + 2});
+const D = (x,y,title,text,price) => ({x, y, title, text, price});
+const PINS = [
+  [T(.48,.83,"Street"),T(.6,.57,"Deck wall"),T(.34,.57,"Workbench"),T(.37,.24,"Mini ramp"),T(.6,.25,"Bowl")],
+  [T(.4,.8,"Street"),T(.545,.59,"Deck wall"),T(.335,.56,"Workbench"),T(.435,.385,"Mini ramp"),T(.64,.46,"Bowl")],
+  [T(.5,.587,"Deck wall"),
+   D(.5,.347,"Open till late","Tuesday to Sunday, 10:00 to 22:00. Bowl sessions run on the hour."),
+   D(.95,.762,"Wax the kerb","The bench outside has been ground smooth since 2014. Cone moves on request.")],
+  [D(.307,.326,"Drip deck 8.25","Seven-ply maple, medium concave, printed in small runs.",65),
+   D(.543,.331,"Melt deck 8.0","A narrower shape for flip tricks, with a steeper kick.",60),
+   D(.836,.331,"Court low","Suede toe, vulcanised sole, built to be worn through.",85),
+   D(.75,.56,"Wheels 54 mm","99a street wheels. Fast on concrete, kind to coping.",38),
+   D(.15,.642,"Shop complete","Ready to roll out of the door. Set up on the workbench.",120),
+   T(.05,.391,"Workbench")],
+  [D(.436,.593,"Grip job","Laid flat, filed at the edge, cut clean. Ten minutes, no bubbles."),
+   D(.2,.62,"Trucks 139","Hollow kingpin, forged baseplate, set to your weight.",52),
+   D(.564,.647,"Bearings","Eight sealed steel bearings, cleaned and oiled before they go in.",22),
+   D(.671,.598,"Grip tape","One sheet, coarse grit, black.",9),
+   D(.879,.413,"Cold can","From the sticker fridge. One sticker per can, house rule.",2.5),
+   T(.929,.118,"Mini ramp")],
+  [D(.5,.631,"1.2 m tall","Five metres wide, steel coping on both sides, mellow enough to learn on."),
+   D(-.007,.587,"Loaner boards","Three boards by the wall for anyone who came without one."),
+   D(-.093,.723,"Helmet","Certified, vented and required below sixteen.",45),
+   T(.969,.565,"Bowl")],
+  [D(.5,.718,"2.4 m deep end","A kidney bowl with a shallow end at 1.5 m and steel coping all the way round."),
+   D(.5,.347,"The crown","Lit whenever the bowl is open. Off means the floor is drying."),
+   D(.971,.358,"Pad set","Knee, elbow and wrist. Sold as a set.",55),
+   D(-.093,.707,"Bowl session","One hour in the bowl, twelve skaters at most.",8)]
+];
+const PATH = [[1.3,.48,.97,0],[2,.48,.9,0],[2.5,.48,.78,0],[3,.58,.65,0],[3.5,.47,.61,-70],[4,.42,.58,-90],[4.5,.4,.45,-20],[5,.37,.36,0],[5.5,.47,.34,80],[6,.6,.33,0]];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const PHONE = () => innerWidth <= 820;
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FILM = !REDUCE && "VideoDecoder" in window && "OffscreenCanvas" in window && "createImageBitmap" in window;
+const S = {
+  p:1, v:0, trip:null, keys:{w:0,s:0,a:0,d:0},
+  look:0, lookT:0, tilt:0, mx:.5, my:.5, pmx:.5, pmy:.5,
+  on:{flood:1,neon:1,lamps:1,decks:1,shutter:1}, w:{flood:0,neon:0,lamps:0,decks:0,shutter:0},
+  place:1, lastRoom:2, photoA:0, arrivedAt:0, interacts:0, waiting:-1, card:null, box:false,
+  setup:new Map(), dirty:true
+};
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+const lerp = (a,b,t) => a + (b - a) * t;
+const ss = t => t * t * (3 - 2 * t);
+const quad = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const ease = t => lerp(quad(t), ss(t), .55);
+const damp = (a,b,r,dt) => b + (a - b) * Math.exp(-r * dt);
+const eur = n => "€" + n.toFixed(2);
+
+/* =========================================================
+   WEBGL
+   ========================================================= */
+const cv = $("gl");
+const gl = cv.getContext("webgl", {antialias:false, premultipliedAlpha:false, alpha:false});
+const VS = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+const COMMON = `precision highp float;
+uniform vec2 uRes;uniform vec4 uFrame;uniform float uWide;uniform vec3 uBg;
+vec2 frameUV(){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);return (px-uFrame.xy)/uFrame.zw;}
+vec2 photoUV(vec2 f){return uWide>.5?vec2(.15+f.x*.7,.04126+f.y*.91752):f;}
+float edgeD(vec2 uv){vec2 s=uWide>.5?vec2(.7,.91752):vec2(1.);vec2 d=max(vec2(0.),max(-uv,uv-1.))/s;return length(d);}
+`;
+const FS_PHOTO = COMMON + `
+uniform sampler2D t0,t1,t2,t3,t4,t5,t6;uniform vec4 uW;uniform float uWs,uHasC,uHasR,uA;uniform vec4 uRect;
+float box(vec2 u,vec4 r){float f=.006;return smoothstep(r.x-f,r.x+f,u.x)*(1.-smoothstep(r.z-f,r.z+f,u.x))*smoothstep(r.y-f,r.y+f,u.y)*(1.-smoothstep(r.w-f,r.w+f,u.y));}
+void main(){
+  vec2 uv=photoUV(frameUV());float e=smoothstep(0.,.14,edgeD(uv));vec2 c=clamp(uv,.0005,.9995);
+  vec3 b=texture2D(t0,c).rgb,F=texture2D(t1,c).rgb,N=texture2D(t2,c).rgb,L=texture2D(t3,c).rgb,Dk=texture2D(t4,c).rgb,Sh=texture2D(t5,c).rgb,C=texture2D(t6,c).rgb;
+  float m=uHasR*box(c,uRect);
+  vec3 q=b;
+  q=mix(q,Dk,uW.w*(1.-m));
+  q=mix(q,Sh,uWs*m);
+  float r=clamp(uW.w*(1.-m)+uWs*m,0.,1.)*uHasC;
+  q=mix(q,mix(F,C,r),uW.x);
+  float fade=1.-m*uWs;
+  q*=mix(vec3(1.),(N+.012)/(b+.012),uW.y*fade);
+  q*=mix(vec3(1.),(L+.012)/(b+.012),uW.z*fade);
+  gl_FragColor=vec4(mix(q,uBg,e),uA);
+}`;
+const FS_FILM = COMMON + `
+uniform sampler2D tA,tB;uniform float uMix,uCT;
+void main(){
+  vec2 uv=frameUV();float e=smoothstep(0.,.14,edgeD(uv));vec2 c=clamp(uv,.0005,.9995);
+  vec3 col=mix(texture2D(tA,c).rgb,texture2D(tB,c).rgb,uMix);
+  vec3 dk=mat3(.591,-.094,.078,.121,.859,-.111,-.079,-.035,.840)*col+vec3(-.048,-.005,.023);
+  float keep=smoothstep(.52,.66,col.r-col.b);
+  col=mix(col,mix(dk,col,keep),uCT);
+  gl_FragColor=vec4(mix(col,uBg,e),1.);
+}`;
+function prog(fs){
+  const p = gl.createProgram();
+  for (const [t,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]) {
+    const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p);
+  const U = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); U[a.name] = gl.getUniformLocation(p, a.name); }
+  return {p, U};
+}
+const PP = prog(FS_PHOTO), PF = prog(FS_FILM);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+const newTex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  for (const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return t; };
+const upload = (t, src) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); };
+
+/* ---------- photos: load all, upload one at a time while standing still ---------- */
+const photos = NODES.map(n => n.ph.map(u => u ? {u, im:null, ok:false, tex:null} : null));
+const upQ = [];
+function loadPhoto(n, k) {
+  return new Promise(res => {
+    const o = photos[n][k]; if (!o || o.im) return res();
+    const im = new Image(); im.crossOrigin = "anonymous"; im.decoding = "async";
+    im.onload = () => { o.ok = true; upQ.push([n,k]); S.dirty = true; res(); };
+    im.onerror = () => { console.warn("photo failed", n, k); res(); };
+    o.im = im; im.src = img(o.u);
+  });
+}
+const SLOT_SW = [null,"flood","neon","lamps","decks","shutter",null];
+const nodeReady = n => { const L = photos[n]; if (!L[0] || !L[0].tex) return false;
+  return L.every((o, k) => !o || o.tex || k === 0 || (k === 6 ? !(S.w.flood > 0 && (S.w.decks > 0 || S.w.shutter > 0)) : !(S.w[SLOT_SW[k]] > 0))); };
+function pumpUploads() {
+  if (!settled() || !upQ.length) return;
+  const cur = S.place;
+  upQ.sort((a,b) => Math.abs(a[0] - cur) - Math.abs(b[0] - cur));
+  const i = upQ.findIndex(([n]) => Math.abs(n - cur) <= 1);
+  if (i < 0) return;
+  const [n,k] = upQ.splice(i, 1)[0], o = photos[n][k];
+  if (!o.tex) { o.tex = newTex(); upload(o.tex, o.im); }
+  S.dirty = true;
+}
+function evict() {   // keep GPU memory to the current node and its neighbours
+  photos.forEach((list, n) => { if (Math.abs(n - S.place) <= 1) return;
+    list.forEach((o, k) => { if (o && o.tex) { gl.deleteTexture(o.tex); o.tex = null; if (o.ok) upQ.push([n,k]); } }); });
+}
+
+/* ---------- film: decode clips in workers ---------- */
+const WORKER = `importScripts("https://unpkg.com/mp4box@0.5.2/dist/mp4box.all.min.js");
+onmessage=async e=>{const {clip,url,w,h}=e.data;
+try{
+  const buf=await (await fetch(url)).arrayBuffer();
+  const cv=new OffscreenCanvas(w,h),cx=cv.getContext("2d");
+  const out=[],pend=[];let total=130,done=0;
+  const dec=new VideoDecoder({output:f=>{cx.drawImage(f,0,0,w,h);const ts=f.timestamp;f.close();
+      pend.push(cv.convertToBlob({type:"image/jpeg",quality:.87}).then(b=>{out.push({ts,b});done++;if(done%6===0)postMessage({clip,progress:done/total});}));},
+    error:er=>postMessage({clip,error:String(er)})});
+  const file=MP4Box.createFile();
+  file.onError=er=>postMessage({clip,error:String(er)});
+  file.onReady=info=>{const tr=info.videoTracks[0];total=tr.nb_samples;
+    const entry=file.getTrackById(tr.id).mdia.minf.stbl.stsd.entries[0];const bx=entry.avcC||entry.hvcC;
+    const ds=new DataStream(undefined,0,DataStream.BIG_ENDIAN);bx.write(ds);
+    dec.configure({codec:tr.codec,codedWidth:tr.video.width,codedHeight:tr.video.height,description:new Uint8Array(ds.buffer,8)});
+    file.setExtractionOptions(tr.id,null,{nbSamples:Infinity});file.start();};
+  file.onSamples=(id,u,ss)=>{for(const s of ss)dec.decode(new EncodedVideoChunk({type:s.is_sync?"key":"delta",timestamp:1e6*s.cts/s.timescale,duration:1e6*s.duration/s.timescale,data:s.data}));};
+  buf.fileStart=0;file.appendBuffer(buf);file.flush();
+  await dec.flush();await Promise.all(pend);
+  out.sort((a,b)=>a.ts-b.ts);
+  postMessage({clip,frames:out.map(o=>o.b)});
+}catch(er){postMessage({clip,error:String(er)});}};`;
+const clips = CLIPS.map(() => ({state:0, prog:0, frames:null}));   // 0 idle, 1 decoding, 2 ready, 3 failed
+const clipQ = [1,2,3,4,5,0];
+const workers = [];
+function needClip(i) { if (!FILM || clips[i].state) return; const j = clipQ.indexOf(i); if (j > 0) { clipQ.splice(j, 1); clipQ.unshift(i); } runClips(); }
+function runClips() {
+  if (!FILM) return;
+  while (workers.filter(w => w.busy).length < 2 && clipQ.length) {
+    const i = clipQ.shift(); if (clips[i].state) continue;
+    let w = workers.find(x => !x.busy);
+    if (!w) { if (workers.length >= 2) { clipQ.unshift(i); break; }
+      w = {busy:false, wk:new Worker(URL.createObjectURL(new Blob([WORKER], {type:"text/javascript"})))};
+      w.wk.onmessage = e => onClip(w, e.data);
+      w.wk.onerror = e => { e.preventDefault(); onClip(w, {clip:w.clip, error:e.message || "worker failed"}); };
+      workers.push(w); }
+    w.busy = true; w.clip = i; clips[i].state = 1;
+    w.wk.postMessage({clip:i, url:CLIPS[i], w:SMALL ? 1120 : 1600, h:SMALL ? 630 : 900});
+  }
+}
+function onClip(w, m) {
+  const c = clips[m.clip];
+  if (m.progress != null) { c.prog = m.progress; S.dirty = true; return; }
+  w.busy = false;
+  if (m.error) { console.warn("clip", m.clip, m.error); c.state = 3; }
+  else { c.frames = m.frames.filter((_, i) => !DUP.includes(i)); c.state = 2; }
+  S.dirty = true; runClips();
+}
+const clipOK = i => !FILM || clips[i].state === 2 || clips[i].state === 3;
+const bmps = new Map();    // "c:i" -> {b, used}
+function bitmap(c, i) {
+  const key = c + ":" + i; let o = bmps.get(key);
+  if (o) { o.used = performance.now(); return o.b; }
+  const fr = clips[c].frames; if (!fr || !fr[i]) return null;
+  o = {b:null, used:performance.now()}; bmps.set(key, o);
+  createImageBitmap(fr[i]).then(b => { o.b = b; S.dirty = true; });
+  if (bmps.size > 40) { const old = [...bmps.entries()].filter(([,v]) => v.b).sort((a,b) => a[1].used - b[1].used)[0];
+    if (old) { old[1].b.close(); bmps.delete(old[0]); slots.forEach(s => { if (s.key === old[0]) s.key = null; }); } }
+  return null;
+}
+const slots = Array.from({length:6}, () => ({key:null, tex:null, used:0}));
+function frameTex(c, i) {
+  const key = c + ":" + i, hit = slots.find(s => s.key === key);
+  if (hit) { hit.used = performance.now(); return hit.tex; }
+  const b = bitmap(c, i); if (!b) return null;
+  const s = slots.reduce((a, x) => x.used < a.used ? x : a);
+  if (!s.tex) s.tex = newTex();
+  upload(s.tex, b); s.key = key; s.used = performance.now();
+  return s.tex;
+}
+function frameAt(c, t) {   // hop progress t (0..1) -> fractional frame index via the playback table
+  const tb = TABLES[c], x = clamp(t, 0, 1) * 16, k = Math.min(15, Math.floor(x));
+  const f = lerp(tb[k], tb[k + 1], x - k);
+  return f * (clips[c].frames.length - 1);
+}
+
+/* =========================================================
+   GEOMETRY
+   ========================================================= */
+let W = innerWidth, H = innerHeight, DPR = 1;
+function resize() {
+  W = innerWidth; H = innerHeight;
+  DPR = PHONE() ? 2 : Math.min(devicePixelRatio || 1, 1.5);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  S.dirty = true; layoutHead();
+}
+function nodeW(n) {
+  const cover = Math.max(W, H * 16 / 9);
+  const fit = Math.min(cover, PHONE() ? W / .66 : W / .8);
+  if (n === 0) return Math.min(cover * .9, fit);
+  if (n === 1) return fit;
+  return cover;
+}
+const nodeShift = n => PHONE() ? 0 : n === 0 ? -.05 : n === 1 ? -.045 : 0;
+const maxLook = fw => Math.max(0, .7143 - W / (2 * fw));
+function geom() {
+  const a = Math.floor(S.p), b = Math.min(6, a + 1), f = S.p - a;
+  const fw = lerp(nodeW(a), nodeW(b), f), fh = fw * 9 / 16, sh = lerp(nodeShift(a), nodeShift(b), f);
+  const par = settled() ? 1 : 0;
+  const px = (S.pmx - .5) * .012 * fw * par, py = (S.pmy - .5) * .008 * fh * par;
+  const cx = W / 2 - sh * fw - S.look * fw + px + S.tilt * fw * .5, cy = H / 2 + py;
+  return {x:cx - fw / 2, y:cy - fh / 2, w:fw, h:fh, wide:S.p >= 1.999};
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const BG = [.91,.898,.86];
+let lastFilm = [null, null, 0];
+function draw() {
+  const g = geom();
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.clearColor(BG[0], BG[1], BG[2], 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  const fr = [g.x * DPR, g.y * DPR, g.w * DPR, g.h * DPR];
+  const n = Math.round(S.p), atNode = Math.abs(S.p - n) < 1e-4;
+  const showPhoto = atNode && nodeReady(n) && photos[n][0] && photos[n][0].tex;
+  // film
+  let film = false;
+  if (FILM && (!atNode || S.photoA < 1)) {
+    let c = Math.floor(S.p), t = S.p - c;
+    if (c >= 6) { c = 5; t = 1; }
+    if (atNode && n > 0 && t === 0 && S.lastHop != null) { c = S.lastHop; t = n > c ? 1 : 0; }
+    const cl = clips[c];
+    if (cl && cl.state === 2) {
+      const fi = frameAt(c, t), i0 = Math.floor(fi), i1 = Math.min(cl.frames.length - 1, i0 + 1);
+      const dir = S.v < 0 || (S.trip && S.trip.to < S.trip.from) ? -1 : 1;
+      for (let k = 1; k <= 7; k++) { const j = i0 + dir * k; if (j >= 0 && j < cl.frames.length) bitmap(c, j); }
+      let A = frameTex(c, i0), B = frameTex(c, i1), mx = fi - i0;
+      if (A && !B) { B = A; mx = 0; }
+      if (!A) { for (let d = 1; d < 12 && !A; d++) A = frameTex(c, i0 - d * dir) || null; B = A; mx = 0; }
+      if (A) lastFilm = [A, B, mx];
+      if (lastFilm[0]) {
+        gl.useProgram(PF.p); const U = PF.U;
+        gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform4f(U.uFrame, ...fr); gl.uniform1f(U.uWide, 0); gl.uniform3f(U.uBg, ...BG);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, lastFilm[0]); gl.uniform1i(U.tA, 0);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lastFilm[1]); gl.uniform1i(U.tB, 1);
+        gl.uniform1f(U.uMix, lastFilm[2]);
+        gl.uniform1f(U.uCT, S.w.flood * clamp(S.p - 1, 0, 1));
+        gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3); film = true;
+      }
+    }
+  }
+  if (showPhoto) {
+    const list = photos[n], base = list[0].tex, nd = NODES[n];
+    const tex = k => (list[k] && list[k].tex) || base, has = k => !!(list[k] && list[k].tex);
+    gl.useProgram(PP.p); const U = PP.U;
+    gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform4f(U.uFrame, ...fr); gl.uniform1f(U.uWide, nd.wide ? 1 : 0); gl.uniform3f(U.uBg, ...BG);
+    for (let k = 0; k < 7; k++) { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, tex(k)); gl.uniform1i(U["t" + k], k); }
+    gl.uniform4f(U.uW, S.w.flood * has(1), S.w.neon * has(2), S.w.lamps * has(3), S.w.decks * has(4));
+    gl.uniform1f(U.uWs, S.w.shutter * has(5)); gl.uniform1f(U.uHasC, has(6) ? 1 : 0);
+    gl.uniform1f(U.uHasR, nd.rect ? 1 : 0); gl.uniform4f(U.uRect, ...(nd.rect || [0,0,0,0]));
+    const a = film ? S.photoA : 1;
+    gl.uniform1f(U.uA, a);
+    if (a < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  placePins(g);
+}
+
+/* =========================================================
+   MOVEMENT
+   ========================================================= */
+const settled = () => !S.trip && S.v === 0 && Math.abs(S.p - Math.round(S.p)) < 1e-4 && !S.keys.w && !S.keys.s;
+const hopOf = (p, dir) => dir > 0 ? Math.floor(p + 1e-6) : Math.ceil(p - 1e-6) - 1;
+function canMove(from, to) {   // may the position move from -> to? stops at the last stop whose next clip is not decoded yet
+  const dir = Math.sign(to - from); if (!dir) return to;
+  const h0 = hopOf(from, dir), h1 = dir > 0 ? Math.ceil(to - 1e-6) - 1 : Math.floor(to + 1e-6);
+  for (let h = h0; dir > 0 ? h <= h1 : h >= h1; h += dir) {
+    if (h < 0 || h > 5) return clamp(to, 0, 6);
+    if (!clipOK(h)) { needClip(h); S.waiting = h; const stop = dir > 0 ? h : h + 1; return dir > 0 ? Math.max(from, Math.min(to, stop)) : Math.min(from, Math.max(to, stop)); }
+  }
+  S.waiting = -1; return to;
+}
+function goTo(n) {
+  closeCard(); setBox(false);
+  if (n === S.place && settled()) return;
+  const lo = Math.floor(Math.min(S.p, n)), hi = Math.ceil(Math.max(S.p, n));
+  let failed = false; for (let h = lo; h < hi; h++) if (clips[h].state === 3) failed = true;
+  if (!FILM || failed) { jump(n); return; }
+  S.v = 0; S.keys.w = S.keys.s = 0;
+  const hops = Math.abs(n - S.p);
+  S.trip = {from:S.p, to:n, s:0, pre:0, dur:hops <= 1.001 ? 3.5 : Math.min(6.5, 2.1 * hops + .9)};
+  S.lookT = 0;
+  for (let h = Math.min(S.p, n); h < Math.max(S.p, n); h++) needClip(Math.floor(h));
+}
+function jump(n) {   // cut straight to a photo (no video available)
+  if ((S.p <= 2 && n >= 3) || (S.p >= 3 && n <= 2)) S.on.shutter = 1;
+  S.p = n; S.v = 0; S.trip = null; S.look = S.lookT = 0; S.photoA = 1; arrive();
+}
+function step(dt) {
+  const before = S.p;
+  // switch weights
+  for (const k in S.w) { const tgt = S.on[k] ? 0 : 1; const r = tgt > S.w[k] ? 7 : 9; const nv = damp(S.w[k], tgt, r, dt);
+    if (Math.abs(nv - tgt) < .002) S.w[k] = tgt; else S.w[k] = nv; if (nv !== tgt) S.dirty = true; }
+  // look
+  if (S.keys.a || S.keys.d) { S.lookT += (S.keys.d - S.keys.a) * .42 * dt; }
+  const g = geom(), ml = S.p >= 1.999 && settled() ? maxLook(g.w) : 0;
+  S.lookT = clamp(S.lookT, -ml, ml);
+  const nl = damp(S.look, S.lookT, 7, dt); if (Math.abs(nl - S.look) > 1e-5) S.dirty = true; S.look = Math.abs(nl - S.lookT) < 1e-4 ? S.lookT : nl;
+  if (!S.drag) { const nt = damp(S.tilt, 0, 6, dt); if (Math.abs(nt) > 1e-5 || S.tilt) S.dirty = true; S.tilt = Math.abs(nt) < 1e-4 ? 0 : nt; }
+  // mouse parallax
+  const pmx = damp(S.pmx, S.mx, 4, dt), pmy = damp(S.pmy, S.my, 4, dt);
+  if (Math.abs(pmx - S.pmx) + Math.abs(pmy - S.pmy) > 1e-5) S.dirty = true; S.pmx = pmx; S.pmy = pmy;
+  // trip
+  if (S.trip) {
+    const t = S.trip;
+    if (t.pre < .45 && Math.abs(S.look) > .004) { t.pre += dt; S.lookT = 0; }
+    else {
+      const ns = Math.min(1, t.s + dt / t.dur), np = lerp(t.from, t.to, ease(ns));
+      const ok = canMove(S.p, np);
+      if (ok === np) { t.s = ns; S.p = np; } else { S.p = ok; t.wait = true; }
+      if (t.s >= 1) { S.p = t.to; S.trip = null; }
+    }
+    S.dirty = true;
+  } else if (FILM) {
+    // keys and wheel
+    const held = S.keys.w - S.keys.s;
+    if (held) { S.v = damp(S.v, held * .34, 3, dt); S.lookT = 0; }
+    else S.v = damp(S.v, 0, 5, dt);
+    if (Math.abs(S.v) > 1e-3) S.dirLast = Math.sign(S.v);
+    let np = clamp(S.p + S.v * dt, 0, 6);
+    if (Math.abs(S.look) > .01 && (held || S.v)) { S.lookT = 0; np = S.p; }   // the look eases back before walking
+    if (!held && Math.abs(S.v) < .1 && Math.abs(S.p - Math.round(S.p)) > 1e-4) {
+      // glide into a stop: the near one within .16, otherwise the next one in the direction of travel
+      const r = Math.round(S.p), tgt = Math.abs(r - S.p) < .16 ? r : (S.dirLast || 1) > 0 ? Math.ceil(S.p) : Math.floor(S.p);
+      const dist = Math.abs(tgt - S.p), sp = .34 * clamp(dist / .25, .12, 1);
+      S.v = 0; np = dist < .0008 ? tgt : S.p + Math.sign(tgt - S.p) * Math.min(dist, sp * dt);
+    }
+    const hd = np > S.p ? hopOf(S.p, 1) : np < S.p ? hopOf(S.p, -1) : -1;
+    if (hd >= 0 && hd <= 5 && clips[hd].state === 3) { S.v = 0; S.keys.w = S.keys.s = 0; jump(np > S.p ? hd + 1 : hd); return; }
+    const ok = canMove(S.p, np);
+    if (ok !== np) S.v = 0;
+    S.p = clamp(ok, 0, 6);
+    if ((S.p === 0 && S.v < 0) || (S.p === 6 && S.v > 0)) S.v = 0;
+    if (Math.abs(S.v) < 1e-4 && !held) S.v = 0;
+    if (S.p !== before) S.dirty = true;
+  }
+  if (S.p !== before) {
+    S.lastHop = hopOf(before, Math.sign(S.p - before));
+    if (S.p > 2 && S.p < 3 && !S.on.shutter) { S.on.shutter = 1; drawSwitches(); }   // never walk through a closed shutter
+    S.photoA = 0; closeCard();
+    if (S.p > 1.3) bodyWalk(true); else bodyWalk(false);
+    const pl = Math.round(S.p); if (pl !== S.place && Math.abs(S.p - pl) < .5) setPlace(pl);
+  }
+  if (settled() && Math.abs(S.p - Math.round(S.p)) < 1e-4 && S.arrived !== Math.round(S.p)) arrive();
+  if (settled() && nodeReady(S.place) && S.photoA < 1) { S.photoA = Math.min(1, S.photoA + dt / .2); S.dirty = true; }
+  hint();
+}
+function arrive() {
+  const n = Math.round(S.p); S.p = n; S.arrived = n;
+  setPlace(n); if (n >= 2) S.lastRoom = n;
+  evict(); S.dirty = true;
+}
+function bodyWalk(on) { if (document.body.classList.contains("walk") !== on) { document.body.classList.toggle("walk", on); layoutHead(); } }
+
+/* =========================================================
+   INTERFACE
+   ========================================================= */
+const head = $("head"), h1 = head.querySelector("h1"), hp = head.querySelector("p");
+function setPlace(n) {
+  if (S.place === n && h1.textContent) return;
+  S.place = n;
+  const [t, p] = COPY[n];
+  h1.textContent = t; hp.textContent = p;
+  for (const el of [h1, hp]) { el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); }
+  drawSwitches(); drawNav(); buildPins(); layoutHead();
+}
+function layoutHead() {
+  const vis = COPY[S.place] ? COPY[S.place][2].length : 0;
+  head.style.setProperty("--hb", `calc(${142 + 42 * vis} * var(--u))`);
+}
+const sw = $("sw");
+function drawSwitches() {
+  sw.innerHTML = COPY[S.place][2].map(k => { const s = SWITCHES.find(x => x.k === k);
+    return `<button type="button" role="switch" aria-checked="${!!S.on[k]}" data-k="${k}"><span>${s.label}</span><span class="tr"></span></button>`; }).join("");
+}
+sw.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  const k = b.dataset.k; S.on[k] = S.on[k] ? 0 : 1; b.setAttribute("aria-checked", !!S.on[k]); S.dirty = true;
+  if (k === "decks") refreshCardBtn(); });
+const chips = $("chips");
+chips.innerHTML = ROOMS.map((r, i) => `<button class="l" type="button" data-n="${i + 2}">${r}</button>`).join("");
+chips.addEventListener("click", e => { const b = e.target.closest("button"); if (b) goTo(+b.dataset.n); });
+function drawNav() {
+  const n = S.place;
+  $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.v === "plan" && n === 0) || (b.dataset.v === "3d" && n === 1) || (b.dataset.v === "walk" && n >= 2)));
+  chips.querySelectorAll("button").forEach(b => { const cur = +b.dataset.n === n; b.setAttribute("aria-current", cur);
+    if (cur && PHONE()) chips.scrollTo({left:b.offsetLeft - chips.clientWidth / 2 + b.offsetWidth / 2, behavior:"smooth"}); });
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  goTo(b.dataset.v === "plan" ? 0 : b.dataset.v === "3d" ? 1 : S.lastRoom); });
+$("logo").onclick = () => goTo(1);
+$("mini").onclick = () => goTo(0);
+$("mini").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goTo(0); } };
+$("miniImg").src = img(NODES[0].ph[0], 900);
+
+/* hint */
+const hintEl = $("hint");
+function hint() {
+  const walk = S.p > 1.3;
+  let html = "", on = false, wait = false;
+  if (S.waiting >= 0 && FILM && clips[S.waiting].state < 2) { html = `Opening the way ${Math.round(clips[S.waiting].prog * 100)}%`; on = wait = true; }
+  else if (walk && S.interacts < 3) { html = PHONE() ? "Drag to look around" : `<kbd>WASD</kbd>to walk. Drag to look around.`; on = true; wait = PHONE(); }
+  if (hintEl.dataset.h !== html) { hintEl.innerHTML = html; hintEl.dataset.h = html; }
+  hintEl.classList.toggle("on", on); hintEl.classList.toggle("wait", wait);
+}
+const interact = () => { S.interacts++; };
+
+/* minimap */
+const me = $("me");
+function mini() {
+  if (S.p < 1.3) return;
+  let a = PATH[0], b = PATH[PATH.length - 1];
+  for (let i = 0; i < PATH.length - 1; i++) if (S.p >= PATH[i][0] && S.p <= PATH[i + 1][0]) { a = PATH[i]; b = PATH[i + 1]; break; }
+  const t = b[0] === a[0] ? 0 : clamp((S.p - a[0]) / (b[0] - a[0]), 0, 1);
+  const x = lerp(a[1], b[1], t), y = lerp(a[2], b[2], t), hd = lerp(a[3], b[3], t) + S.look * 110;
+  me.setAttribute("transform", `translate(${((x - .133) / .734 * 300).toFixed(1)} ${((y - .065) / .87 * 200).toFixed(1)}) rotate(${hd.toFixed(1)})`);
+}
+
+/* pins */
+const pinsEl = $("pins");
+let pinEls = [];
+function buildPins() {
+  closeCard();
+  pinsEl.innerHTML = "";
+  pinEls = (PINS[S.place] || []).map((d, i) => {
+    const el = document.createElement("div"); el.className = "pin";
+    el.innerHTML = d.tag ? `<button type="button" class="tag l">${d.title}</button>` : `<button type="button" class="dot" aria-label="${d.title}"><i></i></button>`;
+    el.firstChild.addEventListener("click", e => { e.stopPropagation(); d.tag ? goTo(d.go) : toggleCard(i); });
+    pinsEl.appendChild(el); return {el, d};
+  });
+}
+function placePins(g) {
+  const show = settled() && S.photoA >= 1 && nodeReady(S.place);
+  pinsEl.classList.toggle("on", show);
+  for (const {el, d} of pinEls) {
+    const x = g.x + d.x * g.w, y = g.y + d.y * g.h;
+    el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    el.style.visibility = show && x > -40 && x < W + 40 && y > -40 && y < H + 40 ? "visible" : "hidden";
+    if (el.classList.contains("open")) placeCard(el, x, y);
+  }
+}
+function toggleCard(i) {
+  const pe = pinEls[i]; if (!pe) return;
+  if (S.card === i) { closeCard(); return; }
+  closeCard(); S.card = i; pe.el.classList.add("open");
+  const d = pe.d, card = document.createElement("div"); card.className = "pop";
+  card.innerHTML = `<h3 class="d">${d.title}</h3><p>${d.text}</p>` +
+    (d.price != null ? `<div class="row"><span class="pr">${eur(d.price)}</span><button type="button" class="btn l add">Add to setup</button></div>` : "");
+  card.addEventListener("click", e => e.stopPropagation());
+  const add = card.querySelector(".add");
+  if (add) add.onclick = () => { addItem(d); add.textContent = "Added"; setTimeout(refreshCardBtn, 900); };
+  pe.el.appendChild(card); refreshCardBtn();
+  if (PHONE() && S.place >= 2) { const g = geom(); S.lookT = clamp(d.x - .5 + nodeShift(S.place), -maxLook(g.w), maxLook(g.w)); }
+  S.dirty = true;
+}
+function placeCard(el, x, y) {
+  const c = el.querySelector(".pop"); if (!c) return;
+  const cw = c.offsetWidth, ch = c.offsetHeight;
+  if (PHONE()) { c.style.left = (clamp(x - cw / 2, 12, W - cw - 12) - x) + "px"; c.style.top = (-ch - 26) + "px"; c.style.transformOrigin = "50% 100%"; return; }
+  const left = x > W * .62, down = y < H * .36;
+  c.style.left = left ? (-cw - 10) + "px" : "10px";
+  c.style.top = down ? "10px" : (-ch - 10) + "px";
+  c.style.transformOrigin = `${left ? "100%" : "0"} ${down ? "0" : "100%"}`;
+}
+function closeCard() {
+  if (S.card == null) return;
+  const pe = pinEls[S.card]; S.card = null;
+  if (pe) { pe.el.classList.remove("open"); const c = pe.el.querySelector(".pop"); if (c) c.remove(); }
+}
+function refreshCardBtn() {
+  const pe = pinEls[S.card]; if (!pe) return; const b = pe.el.querySelector(".add"); if (!b) return;
+  const out = !S.on.decks; b.disabled = out; b.textContent = out ? "Restock Friday" : "Add to setup";
+}
+
+/* setup */
+const setupEl = $("setup"), cnt = $("cnt");
+function addItem(d) {
+  const o = S.setup.get(d.title) || {d, q:0}; o.q++; S.setup.set(d.title, o);
+  cnt.classList.remove("pop"); void cnt.offsetWidth; cnt.classList.add("pop");
+  drawSetup();
+}
+function drawSetup(done) {
+  const items = [...S.setup.values()], n = items.reduce((a, o) => a + o.q, 0);
+  cnt.textContent = n;
+  if (done) {
+    setupEl.innerHTML = `<h2 class="d">See you at the bowl.</h2><p>Your setup is on the workbench, gripped and ready by Saturday. This is a demo, so nothing was ordered.</p>`;
+    return;
+  }
+  if (!items.length) {
+    setupEl.innerHTML = `<h2 class="d">Still empty.</h2><p>Walk to the deck wall and tap a dot on anything that looks good.</p><button type="button" class="btn l" id="toDeck">Go to the deck wall</button>`;
+    $("toDeck").onclick = () => { setBox(false); goTo(3); };
+    return;
+  }
+  const tot = items.reduce((a, o) => a + o.q * o.d.price, 0);
+  setupEl.innerHTML = `<h2 class="d">Your setup</h2>` + items.map(o => `<div class="it"><span>${o.d.title}</span>
+    <span class="q"><button type="button" data-t="${o.d.title}" data-x="-1" aria-label="One less">−</button>${o.q}<button type="button" data-t="${o.d.title}" data-x="1" aria-label="One more">+</button></span>
+    <span class="lt">${eur(o.q * o.d.price)}</span></div>`).join("") +
+    `<div class="tot"><span>Total</span><span>${eur(tot)}</span></div><button type="button" class="btn l" id="build">Build it for Saturday</button>`;
+  $("build").onclick = () => { S.setup.clear(); cnt.textContent = 0; drawSetup(true); };
+}
+setupEl.addEventListener("click", e => { const b = e.target.closest("[data-x]"); if (!b) return;
+  const o = S.setup.get(b.dataset.t); o.q += +b.dataset.x; if (o.q <= 0) S.setup.delete(b.dataset.t); drawSetup(); });
+function setBox(on) { S.box = on; setupEl.classList.toggle("on", on); $("box").setAttribute("aria-expanded", on); if (on) drawSetup(); }
+$("box").onclick = e => { e.stopPropagation(); closeCard(); setBox(!S.box); };
+setupEl.addEventListener("click", e => e.stopPropagation());
+
+/* =========================================================
+   INPUT
+   ========================================================= */
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = {x:e.clientX, y:e.clientY, l:S.lookT, moved:0}; S.drag = true; cv.classList.add("grab"); cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  S.mx = e.clientX / W; S.my = e.clientY / H; if (settled()) S.dirty = true;
+  if (!drag) return;
+  const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(e.clientY - drag.y));
+  const g = geom();
+  if (S.p >= 1.999 && settled()) S.lookT = drag.l - dx * 1.15 / g.w;
+  else S.tilt = clamp(dx / g.w * .25, -.03, .03);
+  S.dirty = true;
+});
+const endDrag = () => { if (!drag) return; if (drag.moved > 8) interact(); else { closeCard(); setBox(false); } drag = null; S.drag = false; cv.classList.remove("grab"); };
+cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+addEventListener("wheel", e => {
+  e.preventDefault(); if (S.box) return;
+  if (!FILM) { if (Math.abs(e.deltaY) > 20 && settled()) goTo(clamp(S.place + Math.sign(e.deltaY), 0, 6)); return; }
+  if (S.trip) return;
+  S.v = clamp(S.v + e.deltaY * .0011, -.42, .42); closeCard(); interact(); S.dirty = true;
+}, {passive:false});
+const KEYS = {KeyW:"w", ArrowUp:"w", KeyS:"s", ArrowDown:"s", KeyA:"a", ArrowLeft:"a", KeyD:"d", ArrowRight:"d"};
+addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (S.box) setBox(false); else if (S.card != null) closeCard(); else goTo(1); return; }
+  const k = KEYS[e.code]; if (!k || e.metaKey || e.ctrlKey) return;
+  if (document.activeElement && document.activeElement.closest("#sw,#chips,#tabs,#setup") && (k === "a" || k === "d")) return;
+  e.preventDefault();
+  if (!e.repeat) interact();
+  if (!FILM && (k === "w" || k === "s")) { if (!e.repeat && settled()) goTo(clamp(S.place + (k === "w" ? 1 : -1), 0, 6)); return; }
+  if ((k === "w" || k === "s") && S.trip) S.trip = null;
+  S.keys[k] = 1; closeCard(); S.dirty = true;
+});
+addEventListener("keyup", e => { const k = KEYS[e.code]; if (k) S.keys[k] = 0; });
+addEventListener("blur", () => { for (const k in S.keys) S.keys[k] = 0; });
+document.addEventListener("click", e => { if (!e.target.closest(".pop,.pin,#setup,#box")) { closeCard(); if (!e.target.closest("button")) setBox(false); } });
+addEventListener("resize", resize);
+
+/* =========================================================
+   LOOP + BOOT
+   ========================================================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  step(dt);
+  pumpUploads();
+  if (S.dirty) { S.dirty = false; draw(); mini(); }
+  requestAnimationFrame(loop);
+}
+const loader = $("loader"), lb = loader.querySelector("b");
+let lp = 0, target = .08;
+const setLp = () => { lp += (target - lp) * .12; lb.style.setProperty("--lp", (lp * 100).toFixed(1) + "%"); if (!loader.classList.contains("out")) requestAnimationFrame(setLp); };
+requestAnimationFrame(setLp);
+async function boot() {
+  resize(); setPlace(1); drawSetup(); bodyWalk(false);
+  const fonts = Promise.all([document.fonts.load('900 40px Archivo'), document.fonts.load('500 16px Figtree')]).catch(() => {}).then(() => { target = Math.max(target, .4); });
+  const first = loadPhoto(1, 0).then(() => { target = Math.max(target, .85); });
+  await Promise.race([Promise.all([fonts, first]), new Promise(r => setTimeout(r, 15000))]);
+  // upload the 3D photo right away so it is there when the loader lifts
+  const i = upQ.findIndex(([n,k]) => n === 1 && k === 0); if (i >= 0) { upQ.splice(i, 1); const o = photos[1][0]; if (!o.tex) { o.tex = newTex(); upload(o.tex, o.im); } }
+  target = 1; S.photoA = 1; S.arrived = 1; S.dirty = true;
+  setTimeout(() => loader.classList.add("out"), 350);
+  // the rest loads behind: node 1 variants, then the rooms in walking order, then the plan
+  const order = [];
+  [1,2,3,4,5,6,0].forEach(n => photos[n].forEach((o, k) => { if (o && !(n === 1 && k === 0)) order.push([n,k]); }));
+  let next = 0; const lane = async () => { while (next < order.length) { const [n,k] = order[next++]; await loadPhoto(n, k); } };
+  lane(); lane(); lane();
+  runClips();
+}
+requestAnimationFrame(loop);
+boot();
+}
+</script>
+</body>
+</html>
